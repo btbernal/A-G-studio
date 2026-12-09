@@ -145,7 +145,13 @@ const LOOKS = (() => {
     let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     return h('div', { class: 'ks-bg' + (still ? ' still' : ''), html: b.make(r) });
   }
-  const loginBg = () => store.get('loginBg', 'blobs');
+  const FAVS = ['blobs', 'hills', 'night', 'ocean', 'garden'];
+  let lastShuffle = null;
+  const loginChoice = () => store.get('loginBg2', 'shuffle');
+  const loginBg = () => {
+    const c = loginChoice(); if (c !== 'shuffle') return c;
+    const opts = FAVS.filter(x => x !== lastShuffle); lastShuffle = opts[Math.floor(Math.random() * opts.length)]; return lastShuffle;
+  };
   const isDark = id => !!(BGS.find(x => x.id === id) || {}).dark;
 
   // ---------- Page themes ----------
@@ -183,7 +189,11 @@ const LOOKS = (() => {
     document.documentElement.classList.toggle('dark', !!t.dark);
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.bg;
   }
-  const themeOf = kid => store.get('theme:' + kid, 'paper');
+  const SECTION = { home: 'paper', color: 'sky', draw: 'dots', math: 'grid', memory: 'butter', letters: 'lilac', stickers: 'peach', gallery: 'sage' };
+  let section = 'home';
+  const themeOf = kid => store.get('theme2:' + kid, 'auto');
+  const themeFor = kid => { const t = themeOf(kid); return t === 'auto' ? SECTION[section] || 'paper' : t; };
+  function setSection(kid, sec) { section = sec; applyTheme(themeFor(kid)); }
 
   // ---------- Bottom sheet picker ----------
   function sheet(title, items, cur, onPick) {
@@ -199,11 +209,13 @@ const LOOKS = (() => {
     document.body.append(bg);
   }
   function pickLoginBg(onChange) {
-    sheet('Sign-in background', BGS.map(b => ({ id: b.id, name: b.name, preview: h('div', { class: 'prev' }, bgEl(b.id, true)) })), loginBg(), id => { store.set('loginBg', id); onChange(id); });
+    const shuffle = { id: 'shuffle', name: 'Shuffle favorites', preview: h('div', { class: 'prev mix' }, ...FAVS.slice(0, 4).map(f => bgEl(f, true))) };
+    sheet('Sign-in background', [shuffle, ...BGS.map(b => ({ id: b.id, name: b.name, preview: h('div', { class: 'prev' }, bgEl(b.id, true)) }))], loginChoice(), id => { store.set('loginBg2', id); onChange(id === 'shuffle' ? loginBg() : id); });
   }
   function pickTheme(kid) {
-    sheet('Page color', THEMES.map(t => ({ id: t.id, name: t.name, preview: h('div', { class: 'prev', style: { background: (t.pat ? t.pat + ', ' : '') + t.bg } }, h('i', { style: { background: t.dark ? shade(t.bg, 1.3) : '#fff' } })) })), themeOf(kid), id => { store.set('theme:' + kid, id); applyTheme(id); });
+    const auto = { id: 'auto', name: 'Different per page', preview: h('div', { class: 'prev mix' }, ...['sky', 'grid', 'butter', 'peach'].map(id => { const t = THEMES.find(x => x.id === id); return h('div', { style: { background: (t.pat ? t.pat + ', ' : '') + t.bg } }); })) };
+    sheet('Page color', [auto, ...THEMES.map(t => ({ id: t.id, name: t.name, preview: h('div', { class: 'prev', style: { background: (t.pat ? t.pat + ', ' : '') + t.bg } }, h('i', { style: { background: t.dark ? shade(t.bg, 1.3) : '#fff' } })) }))], themeOf(kid), id => { store.set('theme2:' + kid, id); applyTheme(themeFor(kid)); });
   }
 
-  return { avatar, bgEl, BGS, THEMES, loginBg, isDark, applyTheme, themeOf, pickLoginBg, pickTheme };
+  return { avatar, bgEl, BGS, THEMES, loginBg, isDark, applyTheme, themeOf, themeFor, setSection, pickLoginBg, pickTheme };
 })();

@@ -32,10 +32,10 @@ const App = (() => {
       if (current) current.dispatchEvent(new Event('ks-leave'));
       app.innerHTML = ''; app.append(el); current = el;
     },
-    home() { sfx.tap(); A.show(home()); },
+    home() { sfx.tap(); if (A.kid) LOOKS.setSection(A.kid.id, 'home'); A.show(home()); },
     profiles() { A.show(profiles()); }
   };
-  const setKid = k => { A.kid = k; document.documentElement.dataset.kid = k ? k.id : ''; document.documentElement.style.setProperty('--kid', k ? k.color : '#2f3445'); if (k) LOOKS.applyTheme(LOOKS.themeOf(k.id)); };
+  const setKid = k => { A.kid = k; document.documentElement.dataset.kid = k ? k.id : ''; document.documentElement.style.setProperty('--kid', k ? k.color : '#2f3445'); if (k) LOOKS.setSection(k.id, 'home'); };
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -78,7 +78,7 @@ const App = (() => {
         muteBtn),
       h('div', { class: 'scroll' }, h('div', { class: 'tiles' }, k.tiles.map(id => {
         const t = TILES[id];
-        return h('button', { class: 'tile', style: { color: t.bg }, onclick: () => { sfx.tap(); A.show(t.go()); } },
+        return h('button', { class: 'tile', style: { color: t.bg }, onclick: () => { sfx.tap(); LOOKS.setSection(k.id, id); A.show(t.go()); } },
           h('div', { class: 'ico', html: `<span style="color:${t.bg};line-height:0">${art(id, 78)}</span>` }), h('div', { class: 'txt' }, h('div', { class: 'lbl' }, t.lbl), h('div', { class: 'sub' }, typeof t.sub === 'function' ? t.sub(k) : t.sub)));
       }))));
   }
