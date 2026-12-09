@@ -113,7 +113,12 @@ const U = (() => {
       const s = window.speechSynthesis; if (!s) return;
       s.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.85; u.pitch = 1.15;
+      // use the nicest English voice the iPad has (Enhanced/Premium ones if downloaded in Settings)
+      const vs = s.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+      const score = v => (/premium/i.test(v.name) ? 4 : 0) + (/enhanced/i.test(v.name) ? 3 : 0) + (/samantha|ava|allison|susan|zoe|nicky|karen|serena/i.test(v.name) ? 2 : 0) + (/en[-_]US/i.test(v.lang) ? 1 : 0);
+      const best = vs.sort((a, b) => score(b) - score(a))[0];
+      if (best) { u.voice = best; u.lang = best.lang; }
+      u.rate = 0.9; u.pitch = 1.1;
       s.speak(u);
     } catch {}
   }

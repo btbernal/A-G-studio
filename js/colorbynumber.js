@@ -461,7 +461,7 @@ const CBN = (() => {
     }
     // A fingertip is wide: if the exact point is a border or another color, take the nearest
     // unfilled space of the selected color within about a fingertip's radius
-    function fillableAt(cx, cy, rad = 14) {
+    function fillableAt(cx, cy, rad = 24) {
       const ok = r => r >= 0 && !filled[r] && m.regColor[r] === sel;
       const r0 = regionAt(cx, cy); if (ok(r0)) return r0;
       let best = -1, bd = 1e9;

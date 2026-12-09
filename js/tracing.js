@@ -66,6 +66,7 @@ const TRACE = (() => {
     z: [[[32, 42], [68, 42], [32, 78], [68, 78]]]
   });
   const isLower = ch => ch !== ch.toUpperCase();
+  const FAMILY = ['Momma', 'Ashley', 'Daddy', 'Brian', 'Bubba', 'Greyson', 'Little sister', 'Addy', 'Big sister', 'Alissa'];
   const WORDS = {
     A: ['Apple', '🍎'], B: ['Ball', '⚽'], C: ['Cat', '🐱'], D: ['Dog', '🐶'], E: ['Elephant', '🐘'], F: ['Fish', '🐟'], G: ['Giraffe', '🦒'],
     H: ['Horse', '🐴'], I: ['Ice cream', '🍦'], J: ['Juice', '🧃'], K: ['Kite', '🪁'], L: ['Lion', '🦁'], M: ['Moon', '🌙'], N: ['Nest', '🪺'],
@@ -92,6 +93,26 @@ const TRACE = (() => {
     // the button names the set it switches to: name -> ABC -> abc -> name
     const nextSet = () => set === nameSet ? alpha : set === alpha ? lower : nameSet;
     const setLabel = () => { const n = nextSet(); return n === alpha ? 'ABC' : n === lower ? 'abc' : kid.name; };
+    let word = null; // a family word or custom word being traced, e.g. 'Momma'
+    const lettersOf = w => w.replace(/[^A-Za-z]/g, '').split('');
+    function startWord(w) { word = w; set = lettersOf(w); idx = 0; setBtn.textContent = kid.name; load(true); U.speak("Let's write " + w + '!'); }
+    function pickWord() {
+      const custom = store.get('traceWords', []);
+      const bg = h('div', { class: 'sheet-bg', onclick: e => { if (e.target === bg) close(); } });
+      const close = () => { bg.classList.add('out'); setTimeout(() => bg.remove(), 220); };
+      const grid = h('div', { class: 'word-grid' });
+      const chip = (w, mine) => h('div', { class: 'word-chip' },
+        h('button', { class: 'pill', onclick: () => { sfx.tap(); close(); startWord(w); } }, w),
+        mine ? h('button', { class: 'word-x', 'aria-label': 'Remove', onclick: () => { store.set('traceWords', store.get('traceWords', []).filter(x => x !== w)); sfx.tap(); close(); pickWord(); } }, '×') : null);
+      FAMILY.forEach(w => grid.append(chip(w, false)));
+      custom.forEach(w => grid.append(chip(w, true)));
+      const input = h('input', { class: 'word-in', type: 'text', placeholder: 'Type a word', maxlength: 14, autocapitalize: 'words', autocomplete: 'off', spellcheck: 'false' });
+      const add = () => { const w = input.value.trim().replace(/[^A-Za-z ]/g, '').replace(/\s+/g, ' '); if (!lettersOf(w).length) return; const list = store.get('traceWords', []).filter(x => x.toLowerCase() !== w.toLowerCase()); list.push(w); store.set('traceWords', list); close(); startWord(w); };
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+      bg.append(h('div', { class: 'sheet' }, h('div', { class: 'sheet-head' }, h('h2', null, 'Pick a word'), U.ib('close', close)),
+        h('div', { class: 'sheet-scroll' }, grid, h('div', { class: 'word-add' }, h('div', { class: 'word-lbl' }, 'Grown-ups: add a word'), h('div', { class: 'word-row' }, input, h('button', { class: 'pill primary', onclick: add }, 'Add'))))));
+      document.body.append(bg);
+    }
     const doneKey = 'traceDone:' + kid.id;
     let doneMap = store.get(doneKey, {});
     let ink = INKS[kid.id === 'addy' ? 0 : 2];
@@ -102,10 +123,11 @@ const TRACE = (() => {
     const canvas = h('canvas'); stage.append(canvas);
     const crayons = h('div', { class: 'crayons' });
     INKS.forEach(c => crayons.append(h('button', { class: 'crayon' + (c === ink ? ' sel' : ''), style: { background: c }, onclick: e => { ink = c; [...crayons.children].forEach(b => b.classList.remove('sel')); e.currentTarget.classList.add('sel'); sfx.tap(); draw(); } })));
-    const setBtn = h('button', { class: 'pill', onclick: () => { set = nextSet(); idx = 0; setBtn.textContent = setLabel(); sfx.tap(); load(); } }, '');
+    const setBtn = h('button', { class: 'pill', onclick: () => { set = word ? nameSet : nextSet(); word = null; idx = 0; setBtn.textContent = setLabel(); sfx.tap(); load(); } }, '');
+    const wordBtn = h('button', { class: 'pill', onclick: () => { sfx.tap(); pickWord(); } }, 'Words');
     setBtn.textContent = setLabel();
     const root = h('div', { class: 'screen' },
-      h('div', { class: 'topbar' }, U.ib('home', () => App.home()), h('h1', null, 'Letters'), setBtn,
+      h('div', { class: 'topbar' }, U.ib('home', () => App.home()), h('h1', null, 'Letters'), wordBtn, setBtn,
         U.ib('sound', () => sayLetter())),
       row, h('div', { class: 'trace-wrap' }, stage, crayons));
 
@@ -116,11 +138,11 @@ const TRACE = (() => {
       const small = set.length > 10;
       set.forEach((ch, i) => row.append(h('button', { class: 'lchip' + (small ? ' small' : '') + (i === idx ? ' cur' : '') + (doneMap[ch] ? ' done' : ''), onclick: () => { idx = i; sfx.tap(); load(); } }, ch)));
     }
-    function load() {
+    function load(quiet) {
       const ch = set[idx];
       strokes = L[ch].map(s => resample(s)); si = 0; k = 0; inkTrail = []; finished = false;
       drawRow(); draw();
-      setTimeout(() => sayLetter(), 200);
+      if (!quiet) setTimeout(() => sayLetter(), 200);
     }
     function sayLetter() { const ch = set[idx]; U.speak(ch); }
     function layout() {
@@ -205,16 +227,17 @@ const TRACE = (() => {
       const ch = set[idx];
       doneMap[ch] = (doneMap[ch] || 0) + 1; store.set(doneKey, doneMap);
       U.confetti(1400); sfx.win();
-      U.speak(ch + '! ' + ch + ' is for ' + WORDS[ch.toUpperCase()][0]);
+      if (word || set === nameSet) U.speak(ch); else U.speak(ch + '! ' + ch + ' is for ' + WORDS[ch.toUpperCase()][0]);
       drawRow();
       setTimeout(async () => {
         if (!alive) return;
         if (idx < set.length - 1) { idx++; load(); }
-        else if (set === nameSet) {
-          U.speak('You wrote ' + kid.name + '!');
-          const i = await U.celebrate('You wrote ' + kid.name.toUpperCase() + '!', null, [{ label: 'Again!', primary: true }, { label: 'ABC' }]);
-          if (i === 1) { set = alpha; setBtn.textContent = setLabel(); }
-          idx = 0; load();
+        else if (word || set === nameSet) {
+          const w = word || kid.name;
+          U.speak('You wrote ' + w + '!');
+          const i = await U.celebrate('You wrote ' + (word ? w : w.toUpperCase()) + '!', null, [{ label: 'Again!', primary: true }, { label: 'More words' }]);
+          idx = 0;
+          if (i === 1) { load(true); pickWord(); } else { load(true); if (word) U.speak("Let's write " + word + '!'); }
         } else { idx = 0; load(); }
       }, 2200);
     }

@@ -348,3 +348,12 @@ html.dark .tabs{background:var(--stage)}
 .tray button.scene{width:auto;height:66px;padding:4px 12px 4px 4px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
 .tray button.scene canvas{width:84px;height:56px;border-radius:14px;display:block}
 .tray button.scene.sel{border-color:var(--ink);border-width:2px}
+/* letters: word picker */
+.word-grid{display:flex;flex-wrap:wrap;gap:10px;padding:4px 2px 14px}
+.word-chip{position:relative;display:flex}
+.word-chip .pill{font-size:20px;padding:12px 22px}
+.word-x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:16px;line-height:26px;text-align:center}
+.word-add{border-top:1px solid var(--line);padding-top:14px}
+.word-lbl{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.word-row{display:flex;gap:10px}
+.word-in{flex:1;font:inherit;font-size:20px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
