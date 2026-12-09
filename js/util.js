@@ -258,6 +258,13 @@ const U = (() => {
   function ib(name, onclick, cls) { return h('button', { class: 'round-btn ' + (cls || ''), 'aria-label': name, html: icon(name), onclick }); }
 
   // Hi-DPI canvas sizing
+  // Pointer position inside an element, in CSS pixels. Safari's offsetX/offsetY drift on iPad
+  // (rounded, and wrong inside animated or captured elements), so measure from the element's box instead
+  function local(e, el) {
+    const r = el.getBoundingClientRect();
+    const sx = el.offsetWidth ? r.width / el.offsetWidth : 1, sy = el.offsetHeight ? r.height / el.offsetHeight : 1;
+    return [(e.clientX - r.left) / (sx || 1), (e.clientY - r.top) / (sy || 1)];
+  }
   function fitCanvas(c) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const r = c.getBoundingClientRect();
@@ -269,5 +276,5 @@ const U = (() => {
   function hexToRgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function rgbToHex(r, g, b) { return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1); }
 
-  return { h, store, rng, sfx, speak, clipKey, toast, dialog, confetti, celebrate, art, pics, kv, loadImage, squareJpeg, pickFile, icon, ib, fitCanvas, hexToRgb, rgbToHex };
+  return { h, store, rng, sfx, speak, clipKey, toast, dialog, confetti, celebrate, art, pics, kv, loadImage, squareJpeg, pickFile, icon, ib, fitCanvas, local, hexToRgb, rgbToHex };
 })();

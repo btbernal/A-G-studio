@@ -459,6 +459,18 @@ const CBN = (() => {
       if (ix < 0 || iy < 0 || ix >= S || iy >= S) return -1;
       return m.label[iy * S + ix];
     }
+    // A fingertip is wide: if the exact point is a border or another color, take the nearest
+    // unfilled space of the selected color within about a fingertip's radius
+    function fillableAt(cx, cy, rad = 14) {
+      const ok = r => r >= 0 && !filled[r] && m.regColor[r] === sel;
+      const r0 = regionAt(cx, cy); if (ok(r0)) return r0;
+      let best = -1, bd = 1e9;
+      for (let dy = -rad; dy <= rad; dy += 2) for (let dx = -rad; dx <= rad; dx += 2) {
+        const d = dx * dx + dy * dy; if (d > rad * rad || d >= bd) continue;
+        const r = regionAt(cx + dx, cy + dy); if (ok(r)) { best = r; bd = d; }
+      }
+      return best;
+    }
     function fillRegion(r) {
       if (r < 0 || filled[r] || m.regColor[r] !== sel) return false;
       filled[r] = 1; count++; colorFilled[sel]++;
@@ -536,14 +548,15 @@ const CBN = (() => {
 
     // Pointer handling
     const pts = new Map(); let mode = null, start = null, pinch0 = null;
+    const at = e => U.local(e, canvas);
     canvas.addEventListener('pointerdown', e => {
       if (!m) return;
       canvas.setPointerCapture(e.pointerId);
-      pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+      pts.set(e.pointerId, { x: at(e)[0], y: at(e)[1] });
       if (pts.size === 1) {
-        start = { x: e.offsetX, y: e.offsetY, t: performance.now(), tx: view.tx, ty: view.ty };
-        const r = regionAt(e.offsetX, e.offsetY);
-        if (r >= 0 && !filled[r] && m.regColor[r] === sel) { mode = 'paint'; fillRegion(r); }
+        start = { x: at(e)[0], y: at(e)[1], t: performance.now(), tx: view.tx, ty: view.ty };
+        const r = fillableAt(at(e)[0], at(e)[1]);
+        if (r >= 0) { mode = 'paint'; fillRegion(r); }
         else mode = 'pan';
       } else if (pts.size === 2) {
         mode = 'pinch';
@@ -553,9 +566,9 @@ const CBN = (() => {
     });
     canvas.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return;
-      pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
-      if (mode === 'paint') fillRegion(regionAt(e.offsetX, e.offsetY));
-      else if (mode === 'pan' && pts.size === 1) { view.tx = start.tx + e.offsetX - start.x; view.ty = start.ty + e.offsetY - start.y; clampView(); draw(); }
+      pts.set(e.pointerId, { x: at(e)[0], y: at(e)[1] });
+      if (mode === 'paint') fillRegion(fillableAt(at(e)[0], at(e)[1], 6));
+      else if (mode === 'pan' && pts.size === 1) { view.tx = start.tx + at(e)[0] - start.x; view.ty = start.ty + at(e)[1] - start.y; clampView(); draw(); }
       else if (mode === 'pinch' && pts.size >= 2) {
         const [a, b] = [...pts.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
@@ -567,8 +580,8 @@ const CBN = (() => {
     const up = e => {
       if (!pts.has(e.pointerId)) return;
       pts.delete(e.pointerId);
-      if (mode === 'pan' && pts.size === 0 && start && performance.now() - start.t < 350 && Math.hypot(e.offsetX - start.x, e.offsetY - start.y) < 12) {
-        const r = regionAt(e.offsetX, e.offsetY);
+      if (mode === 'pan' && pts.size === 0 && start && performance.now() - start.t < 350 && Math.hypot(at(e)[0] - start.x, at(e)[1] - start.y) < 12) {
+        const r = regionAt(at(e)[0], at(e)[1]);
         if (r >= 0 && !filled[r]) {
           sfx.nope();
           const sw = swatches[m.regColor[r]];
@@ -583,8 +596,8 @@ const CBN = (() => {
     canvas.addEventListener('wheel', e => {
       e.preventDefault(); if (!m) return;
       const s = Math.max(minScale() * 0.9, Math.min(maxScale(), view.s * Math.exp(-e.deltaY * 0.002)));
-      const ix = (e.offsetX - view.tx) / view.s, iy = (e.offsetY - view.ty) / view.s;
-      view.s = s; view.tx = e.offsetX - ix * s; view.ty = e.offsetY - iy * s; clampView(); draw();
+      const ix = (at(e)[0] - view.tx) / view.s, iy = (at(e)[1] - view.ty) / view.s;
+      view.s = s; view.tx = at(e)[0] - ix * s; view.ty = at(e)[1] - iy * s; clampView(); draw();
     }, { passive: false });
 
     function resize() {

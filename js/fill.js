@@ -87,15 +87,18 @@ const FILL = (() => {
     function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; const c = view.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, vw, vh); c.imageSmoothingEnabled = sc < 2; c.drawImage(off, ox, oy, S * sc, S * sc); }); }
     function resize() { const r = stage.getBoundingClientRect(); if (!r.width) return; vw = r.width; vh = r.height; dpr = Math.min(2, devicePixelRatio || 1); view.width = vw * dpr; view.height = vh * dpr; fit(); }
     const pts = new Map(); let gest = null, moved = false, downT = 0;
+    const at = e => U.local(e, view);
+    let tapAt = null;
     view.addEventListener('pointerdown', e => {
-      view.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]);
-      if (pts.size === 1) { moved = false; downT = Date.now(); gest = { x: e.offsetX, y: e.offsetY, ox, oy }; }
+      const [ex, ey] = at(e);
+      view.setPointerCapture(e.pointerId); pts.set(e.pointerId, [ex, ey]);
+      if (pts.size === 1) { moved = false; downT = Date.now(); tapAt = [ex, ey]; gest = { x: ex, y: ey, ox, oy }; }
       else if (pts.size === 2) { const [a, b] = [...pts.values()]; gest = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, sc, ox, oy }; moved = true; }
     });
     view.addEventListener('pointermove', e => {
-      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.offsetX, e.offsetY]);
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [at(e)[0], at(e)[1]]);
       if (pts.size === 1 && gest && gest.x !== undefined) {
-        const dx = e.offsetX - gest.x, dy = e.offsetY - gest.y; if (Math.hypot(dx, dy) > 10) moved = true;
+        const dx = at(e)[0] - gest.x, dy = at(e)[1] - gest.y; if (Math.hypot(dx, dy) > 10) moved = true;
         if (moved) { ox = gest.ox + dx; oy = gest.oy + dy; clamp(); draw(); }
       } else if (pts.size === 2 && gest && gest.d) {
         const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
@@ -105,19 +108,19 @@ const FILL = (() => {
     });
     const up = e => {
       if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
-      if (pts.size === 0) { if (!moved && Date.now() - downT < 600) tap(e.offsetX, e.offsetY); gest = null; }
+      if (pts.size === 0) { if (!moved && Date.now() - downT < 600 && tapAt) tap(tapAt[0], tapAt[1]); gest = null; }
       else if (pts.size === 1) { const [p] = [...pts.values()]; gest = { x: p[0], y: p[1], ox, oy }; }
     };
     view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
-    view.addEventListener('wheel', e => { e.preventDefault(); const ns = Math.max(minS(), Math.min(minS() * 10, sc * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); const ix = (e.offsetX - ox) / sc, iy = (e.offsetY - oy) / sc; sc = ns; ox = e.offsetX - ix * ns; oy = e.offsetY - iy * ns; clamp(); draw(); }, { passive: false });
+    view.addEventListener('wheel', e => { e.preventDefault(); const ns = Math.max(minS(), Math.min(minS() * 10, sc * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); const ix = (at(e)[0] - ox) / sc, iy = (at(e)[1] - oy) / sc; sc = ns; ox = at(e)[0] - ix * ns; oy = at(e)[1] - iy * ns; clamp(); draw(); }, { passive: false });
 
     function tap(x, y) {
       if (!m) return;
       const ix = Math.floor((x - ox) / sc), iy = Math.floor((y - oy) / sc); if (ix < 0 || iy < 0 || ix >= S || iy >= S) return;
       let r = m.lab[iy * S + ix];
       if (r < 0) { // tapped on a line: use the nearest space
-        let best = 1e9;
-        for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const qx = ix + dx, qy = iy + dy; if (qx < 0 || qy < 0 || qx >= S || qy >= S) continue; const q = m.lab[qy * S + qx]; if (q >= 0 && dx * dx + dy * dy < best) { best = dx * dx + dy * dy; r = q; } }
+        let best = 1e9; const rad = Math.max(2, Math.min(12, Math.round(12 / sc))); // about 12 screen px, whatever the zoom
+        for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) { const qx = ix + dx, qy = iy + dy; if (qx < 0 || qy < 0 || qx >= S || qy >= S) continue; const q = m.lab[qy * S + qx]; if (q >= 0 && dx * dx + dy * dy < best) { best = dx * dx + dy * dy; r = q; } }
         if (r < 0) return;
       }
       const nv = ink + 1; if (fills[r] === nv) return;
