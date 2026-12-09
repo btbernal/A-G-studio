@@ -1,6 +1,6 @@
 // Offline support: serve from cache, refresh cache in the background
 importScripts('js/voice-lines.js');
-const CACHE = 'kidstudio-v9';
+const CACHE = 'kidstudio-v10';
 const FILES = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/voice-lines.js', 'js/util.js', 'avatars/addy.webp', 'avatars/greyson.webp',
   'pages/ranger-1.png', 'pages/ranger-2.png', 'pages/ranger-3.png', 'pages/ranger-4.png', 'pages/robot-1.png', 'pages/robot-2.png', 'pages/robot-3.png', 'pages/robot-4.png', 'js/scenes.js', 'js/colorbynumber.js', 'js/tracing.js', 'js/memory.js', 'js/stickers.js', 'js/draw.js', 'js/math.js', 'js/gallery.js', 'js/fill.js', 'js/looks.js', 'js/app.js'];

@@ -4,48 +4,138 @@ const STICKERS = (() => {
   const CATS = {
     '🐶 Animals': ['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🦁', '🐯', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦄', '🐝', '🦋', '🐞', '🐢', '🐙', '🐠', '🐳', '🦖', '🦕', '🐴', '🦒', '🐘'],
     '🌸 Nature': ['🌸', '🌻', '🌷', '🌹', '🌼', '🌳', '🌲', '🌴', '🍄', '🌵', '🍀', '🍁', '🌈', '☀️', '🌙', '⭐', '🌟', '☁️', '❄️', '⛄', '🔥', '💧', '🪨', '🌊'],
+    '🏖️ Beach': ['⛱️', '🏖️', '🐚', '🦀', '🐬', '🐠', '🦈', '🐙', '🦭', '🐢', '⛵', '🏄', '🏊', '🪣', '🏐', '🕶️', '👙', '🩴', '🧴', '🍉', '🥥', '🌴', '🌊', '☀️'],
+    '🚀 Space': ['🚀', '🛸', '🪐', '🌍', '🌙', '🌕', '⭐', '🌟', '☄️', '✨', '🛰️', '👩‍🚀', '👨‍🚀', '👽', '👾', '🤖', '🔭', '🌌'],
+    '🍦 Ice cream': ['🍦', '🍨', '🍧', '🧁', '🍰', '🎂', '🍩', '🍪', '🍫', '🍬', '🍭', '🍒', '🍓', '🍌', '🥤', '🧋', '🥛', '🍯', '🥄', '🧑‍🍳'],
+    '🛍️ Shopping': ['🛍️', '🛒', '👗', '👕', '👖', '👟', '👠', '🥿', '👜', '🎒', '🧢', '👒', '🕶️', '👑', '💍', '🎀', '🧸', '🪀', '📚', '🎁', '🪞', '💐', '🧦', '🧣'],
     '🍓 Food': ['🍎', '🍓', '🍌', '🍇', '🍉', '🍒', '🍑', '🥕', '🌽', '🍕', '🍔', '🌮', '🍩', '🍪', '🧁', '🎂', '🍦', '🍭', '🍫', '🥞'],
     '🎈 Fun': ['🎈', '🎁', '🎉', '👑', '💎', '🚀', '🚗', '🚒', '🚂', '✈️', '⛵', '🏰', '🏠', '⚽', '🏀', '🎨', '🎸', '🧸', '🪁', '🛝', '🎠', '🦸', '🧚', '🧜'],
     '😀 Faces': ['😀', '😍', '🥰', '😎', '🤩', '😜', '🥳', '😴', '🤗', '😺', '👻', '👽', '🤖', '💖', '💜', '💙', '💚', '💛', '🧡', '✨']
   };
-  const BGS = {
-    plain(c, w, hh) { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, hh); },
-    meadow(c, w, hh) {
-      c.fillStyle = '#a7dcff'; c.fillRect(0, 0, w, hh);
-      c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(w * .85, hh * .15, Math.min(w, hh) * .08, 0, 7); c.fill();
-      c.fillStyle = '#7ed36f'; c.beginPath(); c.ellipse(w * .25, hh * 1.05, w * .6, hh * .45, 0, 0, 7); c.fill();
-      c.fillStyle = '#5fbf55'; c.beginPath(); c.ellipse(w * .85, hh * 1.1, w * .6, hh * .45, 0, 0, 7); c.fill();
-    },
-    beach(c, w, hh) {
-      c.fillStyle = '#9ad8ff'; c.fillRect(0, 0, w, hh);
-      c.fillStyle = '#2f8fe0'; c.fillRect(0, hh * .5, w, hh * .25);
-      c.fillStyle = '#f5dc9a'; c.beginPath(); c.moveTo(0, hh * .72); c.quadraticCurveTo(w * .5, hh * .64, w, hh * .74); c.lineTo(w, hh); c.lineTo(0, hh); c.fill();
-      c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(w * .15, hh * .15, Math.min(w, hh) * .08, 0, 7); c.fill();
-    },
-    space(c, w, hh) {
-      c.fillStyle = '#1c1546'; c.fillRect(0, 0, w, hh);
+  // Scenes, drawn flat in the app's calm palette
+  const P = { coral: '#e8593a', mustard: '#f0b429', teal: '#2fa59a', blue: '#3d7fbf', ink: '#2f3445', mist: '#a9c4d4', rose: '#d98f7e', paper: '#f4f1ea' };
+  const rr = (c, x, y, w, hh, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  const sky = (c, w, hh, a, b) => { const g = c.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, hh); };
+  const cloud = (c, x, y, s) => { c.fillStyle = '#fff'; rr(c, x, y + 20 * s, 150 * s, 40 * s, 20 * s); c.fill(); c.beginPath(); c.arc(x + 55 * s, y + 24 * s, 28 * s, 0, 7); c.arc(x + 96 * s, y + 20 * s, 34 * s, 0, 7); c.fill(); };
+  const awning = (c, x, y, w, hh, col, n) => {
+    const sw = w / n;
+    for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? '#fff' : col; c.fillRect(x + i * sw, y, sw, hh); c.beginPath(); c.arc(x + i * sw + sw / 2, y + hh, sw / 2, 0, Math.PI); c.fill(); }
+  };
+  const SCENES = [
+    { id: 'meadow', name: 'Meadow', cat: '🌸 Nature', draw(c, w, hh) {
+      const m = Math.min(w, hh);
+      sky(c, w, hh, '#cfe3ee', '#eef3ef');
+      c.fillStyle = P.mustard; c.beginPath(); c.arc(w * .84, hh * .17, m * .08, 0, 7); c.fill();
+      cloud(c, w * .12, hh * .1, m / 700); cloud(c, w * .5, hh * .2, m / 1000);
+      c.fillStyle = '#b9d7b0'; c.beginPath(); c.ellipse(w * .25, hh * 1.05, w * .6, hh * .42, 0, 0, 7); c.fill();
+      c.fillStyle = '#8fc196'; c.beginPath(); c.ellipse(w * .85, hh * 1.1, w * .6, hh * .42, 0, 0, 7); c.fill();
+    } },
+    { id: 'beach', name: 'Beach', cat: '🏖️ Beach', draw(c, w, hh) {
+      const m = Math.min(w, hh);
+      sky(c, w, hh * .5, '#cde6f0', '#eef5f3');
+      c.fillStyle = P.mustard; c.beginPath(); c.arc(w * .16, hh * .16, m * .08, 0, 7); c.fill();
+      cloud(c, w * .55, hh * .08, m / 800);
+      c.fillStyle = '#6fb6c9'; c.fillRect(0, hh * .46, w, hh * .2);
+      c.fillStyle = P.teal; c.fillRect(0, hh * .46, w, hh * .04);
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = Math.max(2, m * .006); c.lineCap = 'round';
+      for (let row = 0; row < 3; row++) for (let x = (row % 2) * 40; x < w; x += 110) { const y = hh * (.53 + row * .04); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 15, y - 8, x + 30, y); c.stroke(); }
+      c.fillStyle = '#efdcb4'; c.beginPath(); c.moveTo(0, hh * .66); c.quadraticCurveTo(w * .5, hh * .58, w, hh * .68); c.lineTo(w, hh); c.lineTo(0, hh); c.fill();
+      c.fillStyle = '#fff'; c.globalAlpha = .55; c.beginPath(); c.moveTo(0, hh * .66); c.quadraticCurveTo(w * .5, hh * .58, w, hh * .68); c.lineTo(w, hh * .695); c.quadraticCurveTo(w * .5, hh * .605, 0, hh * .675); c.fill(); c.globalAlpha = 1;
+      // umbrella
+      const ux = w * .8, uy = hh * .66, ur = m * .13;
+      c.strokeStyle = P.ink; c.lineWidth = Math.max(3, m * .008); c.beginPath(); c.moveTo(ux, uy - ur * .9); c.lineTo(ux + ur * .1, uy + ur * .9); c.stroke();
+      for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? '#fff' : P.coral; c.beginPath(); c.moveTo(ux, uy - ur * .9); c.arc(ux, uy - ur * .9, ur, Math.PI + i * Math.PI / 4, Math.PI + (i + 1) * Math.PI / 4); c.closePath(); c.fill(); }
+      c.fillStyle = '#e2cb9e'; for (const [x, y] of [[.2, .82], [.45, .9], [.62, .78], [.3, .95]]) { c.beginPath(); c.ellipse(w * x, hh * y, m * .012, m * .006, 0, 0, 7); c.fill(); }
+    } },
+    { id: 'space', name: 'Space', cat: '🚀 Space', draw(c, w, hh) {
+      const m = Math.min(w, hh);
+      sky(c, w, hh, '#1c2232', '#2f3445');
       const r = U.rng(7); c.fillStyle = '#fff';
-      for (let i = 0; i < 160; i++) { c.globalAlpha = .4 + r() * .6; c.beginPath(); c.arc(r() * w, r() * hh, r() * 2.2 + .6, 0, 7); c.fill(); }
+      for (let i = 0; i < 140; i++) { c.globalAlpha = .3 + r() * .7; c.beginPath(); c.arc(r() * w, r() * hh, r() * 1.8 + .5, 0, 7); c.fill(); }
       c.globalAlpha = 1;
-    },
-    ocean(c, w, hh) {
-      const g = c.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, '#5cc4ff'); g.addColorStop(1, '#1a64c8');
-      c.fillStyle = g; c.fillRect(0, 0, w, hh);
-      c.fillStyle = '#f2d48c'; c.beginPath(); c.ellipse(w / 2, hh * 1.05, w * .7, hh * .18, 0, 0, 7); c.fill();
-    },
-    snow(c, w, hh) {
-      c.fillStyle = '#cfe7ff'; c.fillRect(0, 0, w, hh);
+      // ringed planet
+      const px = w * .78, py = hh * .3, pr = m * .12;
+      c.strokeStyle = P.mustard; c.lineWidth = m * .018; c.beginPath(); c.ellipse(px, py, pr * 1.8, pr * .45, -.3, Math.PI, 2 * Math.PI); c.stroke();
+      c.fillStyle = P.coral; c.beginPath(); c.arc(px, py, pr, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.ellipse(px - pr * .2, py - pr * .2, pr * .7, pr * .25, -.3, 0, 7); c.fill();
+      c.strokeStyle = P.mustard; c.beginPath(); c.ellipse(px, py, pr * 1.8, pr * .45, -.3, 0, Math.PI); c.stroke();
+      // small blue planet and moon
+      c.fillStyle = P.blue; c.beginPath(); c.arc(w * .15, hh * .22, m * .05, 0, 7); c.fill();
+      c.fillStyle = P.teal; c.beginPath(); c.arc(w * .14, hh * .21, m * .022, 0, 7); c.fill();
+      // moon ground
+      c.fillStyle = '#d9d5cb'; c.beginPath(); c.ellipse(w * .5, hh * 1.12, w * .85, hh * .32, 0, 0, 7); c.fill();
+      c.fillStyle = '#c4bfb3'; for (const [x, y, s] of [[.2, .9, .05], [.55, .86, .035], [.75, .95, .06], [.4, .97, .03]]) { c.beginPath(); c.ellipse(w * x, hh * y, m * s, m * s * .4, 0, 0, 7); c.fill(); }
+    } },
+    { id: 'icecream', name: 'Ice cream shop', cat: '🍦 Ice cream', draw(c, w, hh) {
+      const m = Math.min(w, hh);
+      c.fillStyle = '#f7e6e1'; c.fillRect(0, 0, w, hh);
+      c.fillStyle = '#f1d6cf'; for (let x = 0; x < w; x += m * .09) c.fillRect(x, 0, m * .045, hh * .62);
+      awning(c, 0, 0, w, hh * .08, P.coral, Math.max(8, Math.round(w / (m * .09))));
+      // menu board
+      const bx = w * .3, by = hh * .16, bw = w * .4, bh = hh * .2;
+      c.fillStyle = P.ink; rr(c, bx, by, bw, bh, m * .02); c.fill();
+      c.fillStyle = P.paper; c.font = `700 ${m * .045}px ui-rounded, system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Ice Cream', bx + bw / 2, by + bh * .35);
+      const dots = ['#f3b6a8', '#f6e3a4', '#b9dccf', '#c9b29c', '#f4f1ea'];
+      dots.forEach((d, i) => { c.fillStyle = d; c.beginPath(); c.arc(bx + bw * (.18 + i * .16), by + bh * .72, m * .018, 0, 7); c.fill(); });
+      // shelf with jars
+      c.fillStyle = '#c9a98a'; c.fillRect(w * .06, hh * .44, w * .2, hh * .015); c.fillRect(w * .74, hh * .44, w * .2, hh * .015);
+      [[.09, P.rose], [.15, P.mustard], [.21, P.teal], [.77, P.mist], [.83, P.coral], [.89, P.mustard]].forEach(([x, col]) => { c.fillStyle = 'rgba(255,255,255,.7)'; rr(c, w * x - m * .025, hh * .44 - m * .07, m * .05, m * .07, m * .01); c.fill(); c.fillStyle = col; c.fillRect(w * x - m * .02, hh * .44 - m * .035, m * .04, m * .03); });
+      // counter
+      c.fillStyle = '#bfe0d3'; c.fillRect(0, hh * .62, w, hh * .38);
+      c.fillStyle = '#fff'; c.fillRect(0, hh * .6, w, hh * .035);
+      c.fillStyle = '#a9d3c3'; for (let x = m * .02; x < w; x += m * .12) { rr(c, x, hh * .68, m * .09, hh * .26, m * .02); c.fill(); }
+      // checker floor edge
+      c.fillStyle = P.ink; c.globalAlpha = .08; c.fillRect(0, hh * .96, w, hh * .04); c.globalAlpha = 1;
+    } },
+    { id: 'mall', name: 'Shopping mall', cat: '🛍️ Shopping', draw(c, w, hh) {
+      const m = Math.min(w, hh);
+      c.fillStyle = '#eeebe4'; c.fillRect(0, 0, w, hh);
+      // skylight
+      c.fillStyle = '#d7e6ee'; c.fillRect(w * .1, 0, w * .8, hh * .07);
+      c.strokeStyle = '#eeebe4'; c.lineWidth = m * .008; for (let x = w * .1; x <= w * .9; x += w * .1) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, hh * .07); c.stroke(); }
+      // three shops
+      const cols = [P.coral, P.teal, P.mustard], names = ['Toys', 'Shoes', 'Dresses'];
+      const sw = w / 3;
+      for (let i = 0; i < 3; i++) {
+        const x = i * sw + sw * .06, ww = sw * .88, top = hh * .14;
+        c.fillStyle = '#fff'; rr(c, x, top, ww, hh * .54, m * .015); c.fill();
+        c.fillStyle = cols[i]; rr(c, x, top, ww, hh * .09, m * .015); c.fill();
+        c.fillStyle = '#fff'; c.font = `700 ${m * .04}px ui-rounded, system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(names[i], x + ww / 2, top + hh * .047);
+        awning(c, x, top + hh * .09, ww, hh * .04, cols[i], 6);
+        c.fillStyle = '#dcebf1'; c.fillRect(x + ww * .08, top + hh * .17, ww * .52, hh * .3);
+        c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(x + ww * .15, top + hh * .47); c.lineTo(x + ww * .3, top + hh * .17); c.lineTo(x + ww * .38, top + hh * .17); c.lineTo(x + ww * .23, top + hh * .47); c.fill();
+        c.fillStyle = '#c9b8a6'; c.fillRect(x + ww * .66, top + hh * .2, ww * .26, hh * .34);
+        c.fillStyle = P.ink; c.beginPath(); c.arc(x + ww * .7, top + hh * .37, m * .006, 0, 7); c.fill();
+      }
+      // floor
+      c.fillStyle = '#e2ddd3'; c.fillRect(0, hh * .68, w, hh * .32);
+      c.strokeStyle = '#d4cec2'; c.lineWidth = 2;
+      for (let x = -w; x < w * 2; x += m * .14) { c.beginPath(); c.moveTo(w / 2 + (x - w / 2) * .35, hh * .68); c.lineTo(x, hh); c.stroke(); }
+      for (const y of [.74, .82, .92]) { c.beginPath(); c.moveTo(0, hh * y); c.lineTo(w, hh * y); c.stroke(); }
+      // planters
+      for (const x of [.04, .96]) { c.fillStyle = P.ink; c.globalAlpha = .85; rr(c, w * x - m * .04, hh * .6, m * .08, m * .09, m * .01); c.fill(); c.globalAlpha = 1; c.fillStyle = '#8fc196'; c.beginPath(); c.arc(w * x, hh * .58, m * .06, 0, 7); c.fill(); }
+    } },
+    { id: 'ocean', name: 'Under the sea', cat: '🐶 Animals', draw(c, w, hh) {
+      sky(c, w, hh, '#8fcbe0', '#3d7fbf');
+      const r = U.rng(5); c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 30; i++) { c.beginPath(); c.arc(r() * w, r() * hh * .8, r() * 6 + 2, 0, 7); c.fill(); }
+      c.fillStyle = '#efdcb4'; c.beginPath(); c.ellipse(w / 2, hh * 1.05, w * .7, hh * .18, 0, 0, 7); c.fill();
+      c.strokeStyle = P.teal; c.lineWidth = 8; c.lineCap = 'round'; for (const x of [.1, .14, .86, .9]) { c.beginPath(); c.moveTo(w * x, hh); c.quadraticCurveTo(w * x + 30, hh * .8, w * x, hh * .66); c.stroke(); }
+    } },
+    { id: 'snow', name: 'Snow day', cat: '🌸 Nature', draw(c, w, hh) {
+      sky(c, w, hh, '#d6e6f0', '#eef3f6');
       c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(w * .3, hh * 1.02, w * .7, hh * .3, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(w * .9, hh * 1.05, w * .5, hh * .3, 0, 0, 7); c.fill();
       const r = U.rng(3); for (let i = 0; i < 70; i++) { c.beginPath(); c.arc(r() * w, r() * hh * .8, r() * 4 + 2, 0, 7); c.fill(); }
-    }
-  };
-  const BG_ICONS = { plain: '⬜', meadow: '🌳', beach: '🏖️', space: '🌌', ocean: '🌊', snow: '⛄' };
+    } },
+    { id: 'plain', name: 'Blank', cat: null, draw(c, w, hh) { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, hh); } }
+  ];
+  const BGS = {}; SCENES.forEach(sc => { BGS[sc.id] = sc.draw; });
+  const SCENE_TAB = '🖼️ Scenes';
   const INKS = ['#2b2350', '#ff4d4d', '#ff8a3d', '#ffd23f', '#22c55e', '#2fa7ff', '#7c5cff', '#ff6fae', '#8b5a2b', '#ffffff'];
 
   function screen() {
     const kid = App.kid, saveKey = 'stickers:' + kid.id;
     const saved = store.get(saveKey, null);
-    let bg = saved?.bg || 'meadow', items = saved?.items || [], mode = 'stick', ink = INKS[1], cat = Object.keys(CATS)[0];
+    let bg = BGS[saved?.bg] ? saved.bg : 'meadow', items = saved?.items || [], mode = 'stick', ink = INKS[1], cat = SCENE_TAB;
     const stage = h('div', { class: 'stk-stage' });
     const bgC = h('canvas'), drC = h('canvas'), layer = h('div', { class: 'stk-layer' }), trash = h('div', { class: 'trash', html: U.icon('trash', 36) });
     stage.append(bgC, drC, layer, trash);
@@ -67,11 +157,15 @@ const STICKERS = (() => {
     function drawTray() {
       tray.innerHTML = '';
       if (mode === 'stick') {
-        for (const k in CATS) tray.append(h('button', { class: 'tab' + (k === cat ? ' sel' : ''), onclick: () => { cat = k; drawTray(); } }, k));
-        for (const e of CATS[cat]) tray.append(h('button', { onclick: () => addSticker(e) }, e));
+        for (const k of [SCENE_TAB, ...Object.keys(CATS)]) tray.append(h('button', { class: 'tab' + (k === cat ? ' sel' : ''), onclick: () => { cat = k; drawTray(); } }, k));
+        if (cat === SCENE_TAB) {
+          for (const sc of SCENES) {
+            const t = h('canvas', { class: 'scene-thumb' }); t.width = 240; t.height = 160; sc.draw(t.getContext('2d'), 240, 160);
+            tray.append(h('button', { class: 'scene' + (sc.id === bg ? ' sel' : ''), onclick: () => { bg = sc.id; sfx.pop(); sizeAll(); persist(); if (sc.cat) cat = sc.cat; drawTray(); } }, t, h('span', null, sc.name)));
+          }
+        } else for (const e of CATS[cat]) tray.append(h('button', { onclick: () => addSticker(e) }, e));
       } else {
         for (const c of INKS) tray.append(h('button', { style: { background: c, border: c === ink ? '5px solid #2b2350' : '0' }, onclick: () => { ink = c; drawTray(); } }));
-        for (const b in BGS) tray.append(h('button', { onclick: () => { bg = b; sizeAll(); persist(); } }, BG_ICONS[b]));
       }
     }
     function place(it) { it.el.style.transform = `translate(${it.x}px, ${it.y}px) translate(-50%,-50%) rotate(${it.r}rad) scale(${it.s})`; }

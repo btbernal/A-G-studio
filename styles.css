@@ -344,3 +344,7 @@ html.dark .tabs{background:var(--stage)}
 .av-greyson.av-img .bob{animation-duration:4.6s;animation-delay:-1.6s}
 @keyframes av-breathe{0%,100%{transform:rotate(-1.5deg) translateY(1%) scale(1)}50%{transform:rotate(1.5deg) translateY(-1.5%) scale(1.025)}}
 .pic img.page{object-fit:contain;background:#fff}
+/* sticker scenes picker */
+.tray button.scene{width:auto;height:66px;padding:4px 12px 4px 4px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
+.tray button.scene canvas{width:84px;height:56px;border-radius:14px;display:block}
+.tray button.scene.sel{border-color:var(--ink);border-width:2px}
