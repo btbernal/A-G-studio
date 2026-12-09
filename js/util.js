@@ -27,12 +27,31 @@ const U = (() => {
   }
 
   // Sounds (tiny synth)
+  // iPad: ask for the "playback" audio session so sounds still play when the iPad is on silent (Safari 17+)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   let actx = null;
   function ac() {
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
-    if (actx.state === 'suspended') actx.resume();
+    // iOS leaves the context 'suspended' until a tap, and 'interrupted' after the app was in the background
+    if (actx.state !== 'running') { try { actx.resume(); } catch {} }
     return actx;
   }
+  // Unlock audio on every tap: iOS only starts audio from inside a touch, so resume the context and
+  // play a silent blip there; later sounds (after timers or awaits) then play normally
+  let voiceEl = null, voiceUnlocked = false;
+  const SILENT = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+  function unlock() {
+    const a = ac(); if (!a) return;
+    try { const b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); } catch {}
+    if (!voiceUnlocked) {
+      try {
+        voiceEl = voiceEl || new Audio(); voiceEl.src = SILENT;
+        const p = voiceEl.play(); if (p && p.then) p.then(() => { voiceUnlocked = true; }).catch(() => {}); else voiceUnlocked = true;
+      } catch {}
+    }
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && actx && actx.state !== 'running') { try { actx.resume(); } catch {} } });
   function tone(freq, dur = 0.12, type = 'sine', vol = 0.15, when = 0) {
     if (store.get('muted', false)) return;
     const a = ac(); if (!a) return;
@@ -55,14 +74,38 @@ const U = (() => {
 
   // Spoken lines: recorded ElevenLabs clips in audio/ (listed in js/voice-lines.js), else the iPad's own voice
   const clipKey = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  const clipBuf = {}; let clipNow = null, speakId = 0;
-  async function playClip(key, id) {
-    const a = ac(); if (!a) return false;
-    let b = clipBuf[key];
-    if (!b) { const r = await fetch('audio/' + key + '.mp3'); if (!r.ok) return false; b = clipBuf[key] = await a.decodeAudioData(await r.arrayBuffer()); }
-    if (id !== speakId) return true; // a newer line already started
+  const clipBuf = {}, clipUrl = {}; let clipNow = null, speakId = 0;
+  function stopClip() {
     try { clipNow && clipNow.stop(); } catch {}
-    const src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(); clipNow = src;
+    clipNow = null;
+    try { if (voiceEl && voiceUnlocked) voiceEl.pause(); } catch {}
+  }
+  async function clipBytes(key) {
+    const r = await fetch('audio/' + key + '.mp3');
+    if (!r.ok) throw new Error('clip ' + r.status);
+    return r.arrayBuffer();
+  }
+  // Web Audio first (decoded once, plays instantly); if Safari will not decode it, use an <audio> element
+  // with a blob: URL (a blob avoids the service worker range-request problem iOS has with media elements)
+  async function playClip(key, id) {
+    const a = ac();
+    let bytes = null;
+    if (a && !clipBuf[key]) {
+      try { bytes = await clipBytes(key); clipBuf[key] = await a.decodeAudioData(bytes.slice(0)); } catch (e) { clipBuf[key] = null; }
+    }
+    if (id !== speakId) return true; // a newer line already started
+    const b = clipBuf[key];
+    if (a && b && a.state === 'running') {
+      stopClip();
+      const src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(); clipNow = src;
+      return true;
+    }
+    if (!clipUrl[key]) clipUrl[key] = URL.createObjectURL(new Blob([bytes || await clipBytes(key)], { type: 'audio/mpeg' }));
+    if (id !== speakId) return true;
+    stopClip();
+    voiceEl = voiceEl || new Audio();
+    voiceEl.src = clipUrl[key];
+    await voiceEl.play();
     return true;
   }
   function tts(text) {
@@ -80,7 +123,7 @@ const U = (() => {
     const v = voice || (typeof App !== 'undefined' && App.kid && App.kid.id) || 'addy';
     const have = self.VOICE_CLIPS || new Set(), k = v + '/' + clipKey(text), id = ++speakId, gen = v + '/amazing-you-finished-it';
     const key = have.has(k) ? k : (/\/amazing-you-finished/.test(k) && have.has(gen)) ? gen : null;
-    try { clipNow && clipNow.stop(); clipNow = null; } catch {}
+    stopClip();
     if (!key) return tts(text);
     try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {}
     playClip(key, id).then(ok => { if (!ok) tts(text); }).catch(() => tts(text));
