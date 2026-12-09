@@ -34,6 +34,39 @@ const TRACE = (() => {
     Y: [[[18, 5], [50, 50]], [[82, 5], [50, 50], [50, 95]]],
     Z: [[[20, 5], [80, 5], [20, 95], [80, 95]]]
   };
+
+  // Lowercase: ascender line 6, middle (x-height) 42, baseline 78, descender 100
+  const LS = (pts) => pts.map(([x, y]) => [50 + (x - 50) * 0.62, 42 + (y - 5) * 0.4]); // squash S into the x-height
+  Object.assign(L, {
+    a: [arc(48, 60, 18, 0, -360, 36), [[66, 42], [66, 78]]],
+    b: [[[32, 6], [32, 78]], arc(50, 60, 18, 180, 540, 36)],
+    c: [arc(51, 60, 18, -35, -325, 30)],
+    d: [arc(48, 60, 18, 0, -360, 36), [[66, 6], [66, 78]]],
+    e: [[[33, 60], [67, 60], ...arc(50, 60, 17, 0, -310, 30)]],
+    f: [[...arc(62, 18, 12, -20, -180, 12), [50, 78]], [[38, 42], [66, 42]]],
+    g: [arc(48, 60, 18, 0, -360, 36), [[66, 42], [66, 88], ...arc(53, 88, 13, 0, 170, 14)]],
+    h: [[[32, 6], [32, 78]], [[32, 60], ...arc(50, 60, 18, 180, 360, 16), [68, 78]]],
+    i: [[[50, 42], [50, 78]], [[50, 23], [50, 27]]],
+    j: [[[56, 42], [56, 88], ...arc(44, 88, 12, 0, 170, 12)], [[56, 23], [56, 27]]],
+    k: [[[32, 6], [32, 78]], [[64, 42], [32, 64]], [[43, 57], [66, 78]]],
+    l: [[[50, 6], [50, 78]]],
+    m: [[[24, 42], [24, 78]], [[24, 56], ...arc(36, 56, 12, 180, 360, 12), [48, 78]], [[48, 56], ...arc(60, 56, 12, 180, 360, 12), [72, 78]]],
+    n: [[[32, 42], [32, 78]], [[32, 60], ...arc(50, 60, 18, 180, 360, 16), [68, 78]]],
+    o: [arc(50, 60, 18, -90, -450, 40)],
+    p: [[[32, 42], [32, 100]], arc(50, 60, 18, 180, 540, 36)],
+    q: [arc(50, 60, 18, 0, -360, 36), [[68, 42], [68, 100]]],
+    r: [[[36, 42], [36, 78]], [[36, 58], ...arc(52, 58, 16, 180, 310, 12)]],
+    s: [LS([...arc(50, 27.5, 22.5, -25, -270, 20), ...arc(50, 72.5, 22.5, -90, 155, 22)])],
+    t: [[[48, 16], [48, 68], ...arc(58, 68, 10, 180, 40, 10)], [[36, 42], [62, 42]]],
+    u: [[[32, 42], [32, 60], ...arc(50, 60, 18, 180, 0, 16)], [[68, 42], [68, 78]]],
+    v: [[[30, 42], [50, 78], [70, 42]]],
+    w: [[[20, 42], [33, 78], [50, 50], [67, 78], [80, 42]]],
+    x: [[[32, 42], [68, 78]], [[68, 42], [32, 78]]],
+    y: [[[32, 42], [50, 78]], [[68, 42], [42, 100]]],
+    z: [[[32, 42], [68, 42], [32, 78], [68, 78]]]
+  });
+  const isLower = ch => ch !== ch.toUpperCase();
+  const FAMILY = ['Momma', 'Ashley', 'Daddy', 'Brian', 'Bubba', 'Greyson', 'Little sister', 'Addy', 'Big sister', 'Alissa'];
   const WORDS = {
     A: ['Apple', '🍎'], B: ['Ball', '⚽'], C: ['Cat', '🐱'], D: ['Dog', '🐶'], E: ['Elephant', '🐘'], F: ['Fish', '🐟'], G: ['Giraffe', '🦒'],
     H: ['Horse', '🐴'], I: ['Ice cream', '🍦'], J: ['Juice', '🧃'], K: ['Kite', '🪁'], L: ['Lion', '🦁'], M: ['Moon', '🌙'], N: ['Nest', '🪺'],
@@ -55,7 +88,31 @@ const TRACE = (() => {
     const kid = App.kid;
     const nameSet = kid.name.toUpperCase().replace(/[^A-Z]/g, '').split('');
     const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const lower = 'abcdefghijklmnopqrstuvwxyz'.split('');
     let set = startSet === 'abc' ? alpha : nameSet, idx = 0;
+    // the button names the set it switches to: name -> ABC -> abc -> name
+    const nextSet = () => set === nameSet ? alpha : set === alpha ? lower : nameSet;
+    const setLabel = () => { const n = nextSet(); return n === alpha ? 'ABC' : n === lower ? 'abc' : kid.name; };
+    let word = null; // a family word or custom word being traced, e.g. 'Momma'
+    const lettersOf = w => w.replace(/[^A-Za-z]/g, '').split('');
+    function startWord(w) { word = w; set = lettersOf(w); idx = 0; setBtn.textContent = kid.name; load(true); U.speak("Let's write " + w + '!'); }
+    function pickWord() {
+      const custom = store.get('traceWords', []);
+      const bg = h('div', { class: 'sheet-bg', onclick: e => { if (e.target === bg) close(); } });
+      const close = () => { bg.classList.add('out'); setTimeout(() => bg.remove(), 220); };
+      const grid = h('div', { class: 'word-grid' });
+      const chip = (w, mine) => h('div', { class: 'word-chip' },
+        h('button', { class: 'pill', onclick: () => { sfx.tap(); close(); startWord(w); } }, w),
+        mine ? h('button', { class: 'word-x', 'aria-label': 'Remove', onclick: () => { store.set('traceWords', store.get('traceWords', []).filter(x => x !== w)); sfx.tap(); close(); pickWord(); } }, '×') : null);
+      FAMILY.forEach(w => grid.append(chip(w, false)));
+      custom.forEach(w => grid.append(chip(w, true)));
+      const input = h('input', { class: 'word-in', type: 'text', placeholder: 'Type a word', maxlength: 14, autocapitalize: 'words', autocomplete: 'off', spellcheck: 'false' });
+      const add = () => { const w = input.value.trim().replace(/[^A-Za-z ]/g, '').replace(/\s+/g, ' '); if (!lettersOf(w).length) return; const list = store.get('traceWords', []).filter(x => x.toLowerCase() !== w.toLowerCase()); list.push(w); store.set('traceWords', list); close(); startWord(w); };
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+      bg.append(h('div', { class: 'sheet' }, h('div', { class: 'sheet-head' }, h('h2', null, 'Pick a word'), U.ib('close', close)),
+        h('div', { class: 'sheet-scroll' }, grid, h('div', { class: 'word-add' }, h('div', { class: 'word-lbl' }, 'Grown-ups: add a word'), h('div', { class: 'word-row' }, input, h('button', { class: 'pill primary', onclick: add }, 'Add'))))));
+      document.body.append(bg);
+    }
     const doneKey = 'traceDone:' + kid.id;
     let doneMap = store.get(doneKey, {});
     let ink = INKS[kid.id === 'addy' ? 0 : 2];
@@ -66,9 +123,11 @@ const TRACE = (() => {
     const canvas = h('canvas'); stage.append(canvas);
     const crayons = h('div', { class: 'crayons' });
     INKS.forEach(c => crayons.append(h('button', { class: 'crayon' + (c === ink ? ' sel' : ''), style: { background: c }, onclick: e => { ink = c; [...crayons.children].forEach(b => b.classList.remove('sel')); e.currentTarget.classList.add('sel'); sfx.tap(); draw(); } })));
-    const setBtn = h('button', { class: 'pill', onclick: () => { set = set === alpha ? nameSet : alpha; idx = 0; setBtn.textContent = set === alpha ? kid.name : 'ABC'; sfx.tap(); load(); } }, 'ABC');
+    const setBtn = h('button', { class: 'pill', onclick: () => { set = word ? nameSet : nextSet(); word = null; idx = 0; setBtn.textContent = setLabel(); sfx.tap(); load(); } }, '');
+    const wordBtn = h('button', { class: 'pill', onclick: () => { sfx.tap(); pickWord(); } }, 'Words');
+    setBtn.textContent = setLabel();
     const root = h('div', { class: 'screen' },
-      h('div', { class: 'topbar' }, U.ib('home', () => App.home()), h('h1', null, 'Letters'), setBtn,
+      h('div', { class: 'topbar' }, U.ib('home', () => App.home()), h('h1', null, 'Letters'), wordBtn, setBtn,
         U.ib('sound', () => sayLetter())),
       row, h('div', { class: 'trace-wrap' }, stage, crayons));
 
@@ -79,11 +138,11 @@ const TRACE = (() => {
       const small = set.length > 10;
       set.forEach((ch, i) => row.append(h('button', { class: 'lchip' + (small ? ' small' : '') + (i === idx ? ' cur' : '') + (doneMap[ch] ? ' done' : ''), onclick: () => { idx = i; sfx.tap(); load(); } }, ch)));
     }
-    function load() {
+    function load(quiet) {
       const ch = set[idx];
       strokes = L[ch].map(s => resample(s)); si = 0; k = 0; inkTrail = []; finished = false;
       drawRow(); draw();
-      setTimeout(() => sayLetter(), 200);
+      if (!quiet) setTimeout(() => sayLetter(), 200);
     }
     function sayLetter() { const ch = set[idx]; U.speak(ch); }
     function layout() {
@@ -99,8 +158,10 @@ const TRACE = (() => {
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       // paper lines
       ctx.strokeStyle = '#e8e4da'; ctx.lineWidth = 3; ctx.setLineDash([]);
-      [0, 100].forEach(y => { ctx.beginPath(); ctx.moveTo(20, Y(y)); ctx.lineTo(vw - 20, Y(y)); ctx.stroke(); });
-      ctx.setLineDash([14, 12]); ctx.beginPath(); ctx.moveTo(20, Y(50)); ctx.lineTo(vw - 20, Y(50)); ctx.stroke(); ctx.setLineDash([]);
+      const low = isLower(set[idx]), solid = low ? [6, 78] : [0, 100], mid = low ? 42 : 50;
+      solid.forEach(y => { ctx.beginPath(); ctx.moveTo(20, Y(y)); ctx.lineTo(vw - 20, Y(y)); ctx.stroke(); });
+      if (low) { ctx.globalAlpha = .45; ctx.beginPath(); ctx.moveTo(20, Y(100)); ctx.lineTo(vw - 20, Y(100)); ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.setLineDash([14, 12]); ctx.beginPath(); ctx.moveTo(20, Y(mid)); ctx.lineTo(vw - 20, Y(mid)); ctx.stroke(); ctx.setLineDash([]);
       // guide
       for (const s of strokes) { ctx.strokeStyle = '#efece4'; ctx.lineWidth = 20 * sc; path(ctx, s, 1e9); ctx.stroke(); }
       ctx.setLineDash([2, 14 * sc / 3]); ctx.strokeStyle = '#b8b4a8'; ctx.lineWidth = 2.2 * sc;
@@ -127,7 +188,7 @@ const TRACE = (() => {
         }
       }
       if (finished) {
-        const [w, e] = WORDS[set[idx]];
+        const [w, e] = WORDS[set[idx].toUpperCase()];
         ctx.font = `${Math.min(vw, vh) * 0.16}px system-ui`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
         ctx.fillText(e, vw - 20, 16);
         ctx.font = `900 ${Math.min(vw, vh) * 0.07}px ui-rounded,system-ui`; ctx.fillStyle = ink; ctx.textAlign = 'left';
@@ -137,7 +198,7 @@ const TRACE = (() => {
     (function loop() { if (!alive) return; if (!finished) draw(); requestAnimationFrame(loop); })();
 
     let down = false;
-    function toLetter(e) { return [(e.offsetX - ox) / sc, (e.offsetY - oy) / sc]; }
+    function toLetter(e) { const [x, y] = U.local(e, canvas); return [(x - ox) / sc, (y - oy) / sc]; }
     function advance(f) {
       if (finished || si >= strokes.length) return;
       const s = strokes[si]; let best = -1;
@@ -166,16 +227,17 @@ const TRACE = (() => {
       const ch = set[idx];
       doneMap[ch] = (doneMap[ch] || 0) + 1; store.set(doneKey, doneMap);
       U.confetti(1400); sfx.win();
-      U.speak(ch + '! ' + ch + ' is for ' + WORDS[ch][0]);
+      if (word || set === nameSet) U.speak(ch); else U.speak(ch + '! ' + ch + ' is for ' + WORDS[ch.toUpperCase()][0]);
       drawRow();
       setTimeout(async () => {
         if (!alive) return;
         if (idx < set.length - 1) { idx++; load(); }
-        else if (set === nameSet) {
-          U.speak('You wrote ' + kid.name + '!');
-          const i = await U.celebrate('You wrote ' + kid.name.toUpperCase() + '!', null, [{ label: 'Again!', primary: true }, { label: 'ABC' }]);
-          if (i === 1) { set = alpha; setBtn.textContent = kid.name; }
-          idx = 0; load();
+        else if (word || set === nameSet) {
+          const w = word || kid.name;
+          U.speak('You wrote ' + w + '!');
+          const i = await U.celebrate('You wrote ' + (word ? w : w.toUpperCase()) + '!', null, [{ label: 'Again!', primary: true }, { label: 'More words' }]);
+          idx = 0;
+          if (i === 1) { load(true); pickWord(); } else { load(true); if (word) U.speak("Let's write " + word + '!'); }
         } else { idx = 0; load(); }
       }, 2200);
     }

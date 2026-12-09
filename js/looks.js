@@ -65,10 +65,11 @@ const LOOKS = (() => {
   }
   const BGS = [
     { id: 'blobs', name: 'Soft blobs', make: r => {
-      let defs = '', g = '';
+      // ids must be unique per copy: Safari keeps pointing at the first copy (e.g. in the picker) and paints black once it is gone
+      let defs = '', g = ''; const u = 'bl' + (++uid) + '-';
       [[P.coral, 260, 220, 340], [P.mustard, 920, 180, 300], [P.teal, 1000, 720, 360], [P.blue, 200, 760, 330], [P.mist, 640, 460, 280]].forEach(([c, x, y, rad], i) => {
-        defs += `<radialGradient id="bl${i}"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
-        g += `<circle cx="${x}" cy="${y}" r="${rad}" fill="url(#bl${i})" ${an('ks-float', 16 + i * 4, -i * 3, 'ease-in-out', `--dx:${r() * 160 - 80}px;--dy:${r() * 140 - 70}px`)}/>`;
+        defs += `<radialGradient id="${u}${i}"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+        g += `<circle cx="${x}" cy="${y}" r="${rad}" fill="url(#${u}${i})" ${an('ks-float', 16 + i * 4, -i * 3, 'ease-in-out', `--dx:${r() * 160 - 80}px;--dy:${r() * 140 - 70}px`)}/>`;
       });
       return svg(`<defs>${defs}</defs>${g}`, P.paper);
     } },
@@ -89,10 +90,10 @@ const LOOKS = (() => {
       return svg(g, P.paper);
     } },
     { id: 'night', name: 'Starry night', dark: true, make: r => {
-      let s = '';
+      let s = ''; const ng = 'ng' + (++uid);
       for (let i = 0; i < 70; i++) s += `<circle cx="${(r() * W) | 0}" cy="${(r() * H * .8) | 0}" r="${(1 + r() * 2.4).toFixed(1)}" fill="#fff" ${an('ks-twinkle', 2 + r() * 4, -r() * 5)}/>`;
-      return svg(`<defs><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2232"/><stop offset="1" stop-color="#2f3445"/></linearGradient></defs>
-        <rect width="${W}" height="${H}" fill="url(#ng)"/>${s}
+      return svg(`<defs><linearGradient id="${ng}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2232"/><stop offset="1" stop-color="#2f3445"/></linearGradient></defs>
+        <rect width="${W}" height="${H}" fill="url(#${ng})"/>${s}
         <g transform="translate(960 210)"><circle r="74" fill="#f4f1ea"/><circle cx="-22" cy="-16" r="12" fill="#e4dfd3"/><circle cx="20" cy="22" r="17" fill="#e4dfd3"/><circle cx="28" cy="-28" r="8" fill="#e4dfd3"/></g>
         <g transform="translate(230 640)"><g ${an('ks-float', 14, 0, 'ease-in-out', '--dx:20px;--dy:-24px;--rot:8deg')}><circle r="56" fill="${P.coral}"/><ellipse rx="98" ry="22" fill="none" stroke="${P.mustard}" stroke-width="9" transform="rotate(-18)"/></g></g>
         <g transform="translate(1100 80)"><path d="M0 0h-120" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8" ${an('ks-shoot', 9, 2, 'linear')}/></g>

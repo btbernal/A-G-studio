@@ -20,7 +20,8 @@ const MEMORY = (() => {
       for (const s in SIZES) opts.append(h('button', { class: 'pill' + (s === size ? ' sel' : ''), onclick: () => { size = s; store.set('memSize:' + kid.id, s); drawOpts(); deal(); } }, SIZES[s].pairs * 2 + ' cards'));
       for (const t in THEMES) opts.append(h('button', { class: 'pill' + (t === theme ? ' sel' : ''), onclick: () => { theme = t; store.set('memTheme:' + kid.id, t); drawOpts(); deal(); } }, THEMES[t][0]));
     }
-    let open = [], lock = false, moves = 0, matched = 0, pairs = 0;
+    let open = [], lock = false, moves = 0, matched = 0, pairs = 0, streak = 0, praiseN = 0;
+    const PRAISE = ['Great job, ' + kid.name + '!', 'Three in a row!', 'What a super memory!'];
     function layout() {
       const cfg = SIZES[size], n = cfg.pairs * 2, cols = cfg.cols, rows = Math.ceil(n / cols);
       const r = grid.getBoundingClientRect();
@@ -30,7 +31,7 @@ const MEMORY = (() => {
       [...grid.children].forEach(c => c.querySelector('.f').style.fontSize = cell * 0.55 + 'px');
     }
     function deal() {
-      const cfg = SIZES[size]; pairs = cfg.pairs; open = []; lock = false; moves = 0; matched = 0;
+      const cfg = SIZES[size]; pairs = cfg.pairs; open = []; lock = false; moves = 0; matched = 0; streak = 0;
       const pool = [...THEMES[theme]].sort(() => Math.random() - .5).slice(0, pairs);
       const deck = [...pool, ...pool].sort(() => Math.random() - .5);
       grid.innerHTML = '';
@@ -53,9 +54,12 @@ const MEMORY = (() => {
           setTimeout(() => {
             a.classList.add('matched'); b.classList.add('matched'); sfx.ding(); matched++; open = []; lock = false;
             info.textContent = `${matched} of ${pairs} matches`;
+            streak++;
             if (matched === pairs) finish();
+            else if (streak % 3 === 0) U.speak(PRAISE[praiseN++ % PRAISE.length]); // praise every 3 matches in a row
           }, 350);
         } else {
+          streak = 0;
           setTimeout(() => { a.classList.remove('up'); b.classList.remove('up'); open = []; lock = false; }, 900);
         }
       }
@@ -63,7 +67,7 @@ const MEMORY = (() => {
     async function finish() {
       const bestKey = `memBest:${kid.id}:${size}`, best = store.get(bestKey, null);
       const isBest = best == null || moves < best; if (isBest) store.set(bestKey, moves);
-      U.speak('You found them all!');
+      U.speak('Great job, ' + kid.name + '! You found them all!');
       await U.celebrate('You found them all!', `${moves} tries` + (isBest ? ' · new best!' : ` · best is ${best}`), [{ label: 'Play again', primary: true }]);
       deal();
     }
