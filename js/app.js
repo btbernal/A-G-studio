@@ -52,7 +52,7 @@ const App = (() => {
     const cards = KIDS.map(k => {
       const card = h('button', { class: 'login-card ' + k.id, onclick: () => {
         if (el.classList.contains('going')) return;
-        sfx.ding(); card.classList.add('picked'); el.classList.add('going'); U.speak('Hi ' + k.name + '!');
+        sfx.ding(); card.classList.add('picked'); el.classList.add('going'); U.speak('Hi ' + k.name + '!', k.id);
         setTimeout(() => { setKid(k); store.set('lastKid', k.id); A.show(home()); }, 650);
       } }, h('div', { class: 'face', html: LOOKS.avatar(k.id) }), h('div', { class: 'pname' }, k.name), h('div', { class: 'hint' }, 'Tap to start'));
       return card;

@@ -336,3 +336,11 @@ html.dark .tabs{background:var(--stage)}
 @media (max-width:700px){.fill-wrap{flex-direction:column}.fill-pal{width:auto;grid-template-columns:repeat(12,36px);grid-auto-rows:36px;justify-content:start;overflow-x:auto}.fill-pal .crayon{width:36px;height:36px}}
 .opt .prev.mix{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .opt .prev.mix>*{position:relative;inset:auto;overflow:hidden}
+
+/* ---- Round 5: ElevenLabs portraits, built-in coloring pages ---- */
+.av-img{position:relative;overflow:hidden;border-radius:50%}
+.av-img img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.av-img .bob{transform-origin:50% 100%;animation:av-breathe 4s ease-in-out infinite}
+.av-greyson.av-img .bob{animation-duration:4.6s;animation-delay:-1.6s}
+@keyframes av-breathe{0%,100%{transform:rotate(-1.5deg) translateY(1%) scale(1)}50%{transform:rotate(1.5deg) translateY(-1.5%) scale(1.025)}}
+.pic img.page{object-fit:contain;background:#fff}
