@@ -39,6 +39,21 @@ const DRAW = (() => {
     async function drawGuide() {
       const g = gC.getContext('2d'); g.clearRect(0, 0, D, D);
       const src = await guideSrc(); if (!src || guide.style === 'off' || !alive) return;
+      if (src.lineart) { // a coloring page: show its own lines, faint or perforated
+        const im = await U.loadImage(src.dataUrl), t = document.createElement('canvas'); t.width = t.height = D;
+        const tc = t.getContext('2d'); tc.drawImage(im, 0, 0, D, D);
+        const id = tc.getImageData(0, 0, D, D), dd = id.data;
+        const dots = guide.style !== 'faint', lum = new Uint8Array(D * D);
+        for (let p = 0, i = 0; p < D * D; p++, i += 4) lum[p] = (dd[i] * 3 + dd[i + 1] * 6 + dd[i + 2]) / 10;
+        for (let p = 0, i = 0; p < D * D; p++, i += 4) { dd[i] = 0x78; dd[i + 1] = 0x7e; dd[i + 2] = 0x98; dd[i + 3] = lum[p] < 150 ? (dots ? 45 : 100) : 0; }
+        tc.putImageData(id, 0, 0); if (alive) g.drawImage(t, 0, 0);
+        if (dots) { // perforations: small dots stepping along the lines
+          g.fillStyle = '#7a8099'; const step = 5;
+          for (let y = 0; y < D; y += step) for (let x = (y / step) % 2 ? 2 : 0; x < D; x += step) if (lum[y * D + x] < 120) { g.beginPath(); g.arc(x, y, 1.5, 0, 6.283); g.fill(); }
+        }
+        return;
+
+      }
       if (guide.style === 'faint') {
         g.globalAlpha = 0.3;
         g.drawImage(src.kind === 'scene' ? SCENES.render(src.scene, D) : await U.loadImage(src.dataUrl), 0, 0, D, D);

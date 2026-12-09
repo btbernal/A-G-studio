@@ -35,25 +35,47 @@ const App = (() => {
     home() { sfx.tap(); A.show(home()); },
     profiles() { A.show(profiles()); }
   };
-  const setKid = k => { A.kid = k; document.documentElement.dataset.kid = k ? k.id : ''; document.documentElement.style.setProperty('--kid', k ? k.color : '#2f3445'); };
+  const setKid = k => { A.kid = k; document.documentElement.dataset.kid = k ? k.id : ''; document.documentElement.style.setProperty('--kid', k ? k.color : '#2f3445'); if (k) LOOKS.applyTheme(LOOKS.themeOf(k.id)); };
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function profiles() {
-    store.del('lastKid'); setKid(null);
+    store.del('lastKid'); setKid(null); LOOKS.applyTheme('paper');
+    let bgId = LOOKS.loginBg();
+    const bgWrap = h('div', { class: 'login-bg' }, LOOKS.bgEl(bgId));
+    const time = h('div', { class: 'clock' }), date = h('div', { class: 'date' });
+    const tick = () => { const d = new Date(); let hr = d.getHours() % 12 || 12; time.textContent = hr + ':' + String(d.getMinutes()).padStart(2, '0'); date.textContent = DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate(); };
+    tick(); const timer = setInterval(tick, 10000);
+    const hello = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning!' : hr < 17 ? 'Good afternoon!' : 'Good evening!'; };
+    const el = h('div', { class: 'screen login' + (LOOKS.isDark(bgId) ? ' on-dark' : '') });
+    const cards = KIDS.map(k => {
+      const card = h('button', { class: 'login-card ' + k.id, onclick: () => {
+        if (el.classList.contains('going')) return;
+        sfx.ding(); card.classList.add('picked'); el.classList.add('going'); U.speak('Hi ' + k.name + '!');
+        setTimeout(() => { setKid(k); store.set('lastKid', k.id); A.show(home()); }, 650);
+      } }, h('div', { class: 'face', html: LOOKS.avatar(k.id) }), h('div', { class: 'pname' }, k.name), h('div', { class: 'hint' }, 'Tap to start'));
+      return card;
+    });
     const banner = !standalone ? h('div', { class: 'install' }, 'Grown-ups: in Safari tap Share, then “Add to Home Screen” to install Kid Studio as an app.') : null;
-    return h('div', { class: 'screen' }, h('div', { class: 'profiles' },
-      h('h1', null, 'Who’s playing?'),
-      h('div', { class: 'row' }, KIDS.map(k => h('button', { class: 'profile ' + k.id, onclick: () => { sfx.ding(); setKid(k); store.set('lastKid', k.id); U.speak('Hi ' + k.name + '!'); A.show(home()); } },
-        h('div', { class: 'face' }, k.name[0]), h('div', { class: 'pname' }, k.name)))),
-      banner));
+    el.append(bgWrap,
+      h('div', { class: 'login-top' },
+        h('div', { class: 'brand', html: `<svg viewBox="0 0 100 100" width="26" height="26"><path d="M50 12C27 12 10 27 10 47s15 35 35 35c7 0 10-5 7-10-3-6 1-11 8-11h9c12 0 21-8 21-20 0-17-18-29-40-29z" fill="currentColor"/><circle cx="31" cy="44" r="7" fill="#e8593a"/><circle cx="47" cy="30" r="7" fill="#f0b429"/><circle cx="66" cy="34" r="7" fill="#2fa59a"/></svg><span>Kid Studio</span>` }),
+        h('button', { class: 'glass-btn', html: U.icon('image', 22), onclick: () => LOOKS.pickLoginBg(id => { bgId = id; bgWrap.innerHTML = ''; bgWrap.append(LOOKS.bgEl(id)); el.classList.toggle('on-dark', LOOKS.isDark(id)); }) })),
+      h('div', { class: 'login-mid' }, time, date, h('div', { class: 'hello' }, hello() + ' Who’s playing?'), h('div', { class: 'row' }, cards)),
+      banner);
+    el.addEventListener('ks-leave', () => clearInterval(timer));
+    return el;
   }
   function home() {
     const k = A.kid;
     const muteBtn = U.ib(store.get('muted', false) ? 'mute' : 'sound', () => { const m = !store.get('muted', false); store.set('muted', m); muteBtn.innerHTML = U.icon(m ? 'mute' : 'sound'); if (!m) sfx.ding(); });
     return h('div', { class: 'screen' },
       h('div', { class: 'topbar' },
-        h('button', { class: 'round-btn me', onclick: () => A.profiles() }, k.name[0]),
-        h('h1', null, 'Hi ' + k.name + '!'), muteBtn),
+        h('button', { class: 'me-av', html: LOOKS.avatar(k.id), onclick: () => { sfx.tap(); A.profiles(); } }),
+        h('h1', null, 'Hi ' + k.name + '!'),
+        h('button', { class: 'round-btn', html: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 3 3 6.6 3 11.2S6.4 19 10.6 19c1.6 0 2.2-1.1 1.6-2.2-.7-1.4.2-2.6 1.8-2.6h2.2c2.8 0 4.8-1.9 4.8-4.5C21 5.8 17 3 12 3z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="11" cy="7" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8" r="1.2" fill="currentColor"/></svg>', onclick: () => LOOKS.pickTheme(k.id) }),
+        muteBtn),
       h('div', { class: 'scroll' }, h('div', { class: 'tiles' }, k.tiles.map(id => {
         const t = TILES[id];
         return h('button', { class: 'tile', style: { color: t.bg }, onclick: () => { sfx.tap(); A.show(t.go()); } },

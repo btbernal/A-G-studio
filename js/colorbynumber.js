@@ -232,7 +232,7 @@ const CBN = (() => {
   function progressKey(kid, id, lvl) { return `cbn:${kid}:${id}:${lvl}`; }
 
   const sceneSrc = sc => ({ id: sc.id, kind: 'scene', scene: sc, title: sc.title });
-  const photoSrc = p => ({ id: p.id, kind: 'photo', dataUrl: p.dataUrl, title: p.title });
+  const photoSrc = p => ({ id: p.id, kind: 'photo', dataUrl: p.dataUrl, title: p.title, lineart: !!p.lineart });
   const LIB = [
     ['Space', ['The Earth seen from Apollo 17.jpg', 'Aldrin Apollo 11.jpg', 'Saturn during Equinox.jpg', 'Jupiter and its shrunken Great Red Spot.jpg', 'Bruce McCandless II during EVA in 1984.jpg', 'Space Shuttle Columbia launching.jpg', 'Pillars of creation 2014 HST WFC3-UVIS full-res denoised.jpg']],
     ['Animals', ['Walking tiger female.jpg', 'Bald Eagle Portrait.jpg', 'Lion waiting in Namibia.jpg', 'Red eyed tree frog edit2.jpg', 'Great white shark south africa.jpg', 'Monarch In May.jpg', 'Tyrannosaurus Rex Holotype.jpg']],
@@ -270,7 +270,11 @@ const CBN = (() => {
   // Shared picture chooser pieces (also used by the Draw screen)
   async function addUpload() {
     const url = await U.pickFile(); if (!url) return null;
-    try { const all = await U.pics.list(); return await U.pics.add('My picture ' + (all.filter(p => !p.credit).length + 1), await U.squareJpeg(url, 900)); }
+    try {
+      const all = await U.pics.list(), n = all.filter(p => !p.credit).length + 1;
+      if (FILL.isLineArt(await U.loadImage(url))) return await U.pics.add('Coloring page ' + n, await FILL.containJpeg(url), '', { lineart: true });
+      return await U.pics.add('My picture ' + n, await U.squareJpeg(url, 900));
+    }
     catch { U.toast('Could not open that picture'); return null; }
   }
   async function addFromLibrary(item) {
@@ -287,7 +291,7 @@ const CBN = (() => {
     let lvl = store.get('cbnLevel:' + kid.id, kid.id === 'addy' ? 'easy' : 'hard');
     let tab = store.get('cbnTab:' + kid.id, 'scenes'), results = null;
     const grid = h('div', { class: 'pics' }), diff = h('div', { class: 'diff' }), tabs = h('div', { class: 'tabs' });
-    const open = src => { sfx.tap(); choose ? choose(src) : App.show(play(src, lvl)); };
+    const open = src => { sfx.tap(); choose ? choose(src) : App.show(src.lineart ? FILL.play(src) : play(src, lvl)); };
     function drawDiff() {
       diff.innerHTML = ''; if (choose) return;
       for (const k in LEVELS) diff.append(h('button', { class: 'pill' + (k === lvl ? ' sel' : ''), onclick: () => { lvl = k; store.set('cbnLevel:' + kid.id, k); sfx.tap(); drawDiff(); drawGrid(); } }, LEVELS[k].label));
@@ -297,11 +301,11 @@ const CBN = (() => {
       [['scenes', 'Pictures'], ['mine', 'My pictures'], ['lib', 'Photo library']].forEach(([k, l]) => tabs.append(h('button', { class: 'tab' + (k === tab ? ' sel' : ''), onclick: () => { tab = k; store.set('cbnTab:' + kid.id, k); sfx.tap(); drawTabs(); drawGrid(); } }, l)));
     }
     function card(src, img, onDel) {
-      const pk = progressKey(kid.id, src.id, lvl), prog = choose ? null : store.get(pk, null), thumb = choose ? null : store.get('thumb:' + pk, null);
+      const pk = progressKey(kid.id, src.id, lvl), prog = choose || src.lineart ? null : store.get(pk, null), thumb = choose ? null : store.get(src.lineart ? FILL.thumbKey(kid.id, src.id) : 'thumb:' + pk, null);
       if (thumb) img = h('img', { src: thumb });
       const pct = prog ? Math.round(100 * (prog.count || 0) / (prog.total || 1)) : 0;
       const c = h('button', { class: 'pic', onclick: () => open(src) }, img, h('div', { class: 'name' }, src.title),
-        choose ? null : h('div', { class: 'bar' }, h('i', { style: { width: pct + '%' } })),
+        choose || src.lineart ? null : h('div', { class: 'bar' }, h('i', { style: { width: pct + '%' } })),
         prog && prog.done ? h('div', { class: 'badge' }, 'Done') : null);
       if (onDel) c.append(h('span', { class: 'del', html: U.icon('close', 18), onclick: e => { e.stopPropagation(); onDel(); } }));
       return c;
@@ -325,7 +329,7 @@ const CBN = (() => {
         for (const p of all) grid.append(card(photoSrc(p), h('img', { src: p.dataUrl, class: 'ghost' }), async () => {
           if (await U.dialog('Remove this picture?', null, [{ label: 'Keep it', primary: true }, { label: 'Remove' }]) === 1) { await U.pics.del(p.id); drawGrid(); }
         }));
-        if (!all.length) grid.append(note('Add any photo or saved image from this iPad and it becomes a color by number.'));
+        if (!all.length) grid.append(note('Add any photo or saved image from this iPad and it becomes a color by number. Black and white coloring pages become tap to color.'));
       } else {
         grid.append(h('button', { class: 'pic add', onclick: async () => { if (!(await gate())) return; const q = await ask('Search free pictures', 'tiger, castle, rocket…'); if (!q) return; results = { q, items: null }; drawGrid(); } }, h('div', { class: 'addbox', html: U.icon('search', 64) }), h('div', { class: 'name' }, 'Search (grown-ups)')));
         const pick = async it => { const p = await addFromLibrary(it); if (p) open(photoSrc(p)); };

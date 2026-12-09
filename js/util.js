@@ -146,7 +146,7 @@ const U = (() => {
     del(id) { return tx('art', 'readwrite', s => s.delete(id)); }
   };
   const pics = {
-    async add(title, dataUrl, credit) { const item = { id: 'p' + uid(), title, dataUrl, credit: credit || '', created: Date.now() }; await tx('pics', 'readwrite', s => s.put(item)); return item; },
+    async add(title, dataUrl, credit, extra) { const item = Object.assign({ id: 'p' + uid(), title, dataUrl, credit: credit || '', created: Date.now() }, extra || {}); await tx('pics', 'readwrite', s => s.put(item)); return item; },
     async list() { const all = await tx('pics', 'readonly', s => s.getAll()); return all.sort((a, b) => b.created - a.created); },
     get(id) { return tx('pics', 'readonly', s => s.get(id)); },
     del(id) { return tx('pics', 'readwrite', s => s.delete(id)); }
