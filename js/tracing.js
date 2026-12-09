@@ -40,7 +40,7 @@ const TRACE = (() => {
     O: ['Owl', '🦉'], P: ['Pig', '🐷'], Q: ['Queen', '👑'], R: ['Rainbow', '🌈'], S: ['Sun', '☀️'], T: ['Tiger', '🐯'], U: ['Umbrella', '☂️'],
     V: ['Violin', '🎻'], W: ['Whale', '🐳'], X: ['Fox', '🦊'], Y: ['Yo-yo', '🪀'], Z: ['Zebra', '🦓']
   };
-  const INKS = ['#ff5f9e', '#7c5cff', '#2fa7ff', '#22c55e', '#ff8a3d', '#ffc400'];
+  const INKS = ['#e8593a', '#f0b429', '#2fa59a', '#3d7fbf', '#2f3445', '#d98f7e'];
 
   function resample(stroke, step = 1.5) {
     const out = [stroke[0]];
@@ -98,12 +98,12 @@ const TRACE = (() => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       // paper lines
-      ctx.strokeStyle = '#e6e1f5'; ctx.lineWidth = 3; ctx.setLineDash([]);
+      ctx.strokeStyle = '#e8e4da'; ctx.lineWidth = 3; ctx.setLineDash([]);
       [0, 100].forEach(y => { ctx.beginPath(); ctx.moveTo(20, Y(y)); ctx.lineTo(vw - 20, Y(y)); ctx.stroke(); });
       ctx.setLineDash([14, 12]); ctx.beginPath(); ctx.moveTo(20, Y(50)); ctx.lineTo(vw - 20, Y(50)); ctx.stroke(); ctx.setLineDash([]);
       // guide
-      for (const s of strokes) { ctx.strokeStyle = '#eeeaf9'; ctx.lineWidth = 20 * sc; path(ctx, s, 1e9); ctx.stroke(); }
-      ctx.setLineDash([2, 14 * sc / 3]); ctx.strokeStyle = '#b9b0dd'; ctx.lineWidth = 2.2 * sc;
+      for (const s of strokes) { ctx.strokeStyle = '#efece4'; ctx.lineWidth = 20 * sc; path(ctx, s, 1e9); ctx.stroke(); }
+      ctx.setLineDash([2, 14 * sc / 3]); ctx.strokeStyle = '#b8b4a8'; ctx.lineWidth = 2.2 * sc;
       for (const s of strokes) { path(ctx, s, 1e9); ctx.stroke(); }
       ctx.setLineDash([]);
       // done strokes + current progress
@@ -115,12 +115,12 @@ const TRACE = (() => {
         const s = strokes[si], p = s[Math.min(k, s.length - 1)];
         const q = s[Math.min(k + 8, s.length - 1)];
         const t = performance.now() / 300, pulse = 1 + Math.sin(t) * 0.12;
-        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 9 * sc * pulse, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = `900 ${10 * sc}px ui-rounded,system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#2fa59a'; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 9 * sc * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = `700 ${10 * sc}px ui-rounded,system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(k === 0 ? String(si + 1) : '', X(p[0]), Y(p[1]) + sc * 0.5);
         if (q !== p) {
           const a = Math.atan2(q[1] - p[1], q[0] - p[0]), ax = X(p[0]) + Math.cos(a) * 17 * sc, ay = Y(p[1]) + Math.sin(a) * 17 * sc;
-          ctx.fillStyle = '#22c55e'; ctx.beginPath();
+          ctx.fillStyle = '#2fa59a'; ctx.beginPath();
           ctx.moveTo(ax + Math.cos(a) * 6 * sc, ay + Math.sin(a) * 6 * sc);
           ctx.lineTo(ax + Math.cos(a + 2.4) * 5 * sc, ay + Math.sin(a + 2.4) * 5 * sc);
           ctx.lineTo(ax + Math.cos(a - 2.4) * 5 * sc, ay + Math.sin(a - 2.4) * 5 * sc); ctx.fill();

@@ -1,5 +1,5 @@
 // Offline support: serve from cache, refresh cache in the background
-const CACHE = 'kidstudio-v2';
+const CACHE = 'kidstudio-v3';
 const FILES = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/util.js', 'js/scenes.js', 'js/colorbynumber.js', 'js/tracing.js', 'js/memory.js', 'js/stickers.js', 'js/draw.js', 'js/math.js', 'js/gallery.js', 'js/app.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

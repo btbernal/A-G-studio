@@ -378,7 +378,7 @@ const CBN = (() => {
     const swatches = [];
 
     function css32(hex) { const [r, g, b] = U.hexToRgb(hex); return (255 << 24) | (b << 16) | (g << 8) | r; }
-    const LINE = css32('#8d87ad'), HI_A = css32('#bfc6db'), HI_B = css32('#d3d9ea');
+    const LINE = css32('#9a988f'), HI_A = css32('#d6d2c6'), HI_B = css32('#e3dfd4');
     let unf32;
 
     function pixel(p) {
@@ -437,7 +437,7 @@ const CBN = (() => {
         const fs = Math.min(rad * 1.25, 46);
         const n = String(m.regColor[r] + 1);
         ctx.font = `800 ${n.length > 1 ? fs * 0.82 : fs}px ui-rounded, system-ui, sans-serif`;
-        ctx.fillStyle = m.regColor[r] === sel ? '#2b2350' : '#6d6790';
+        ctx.fillStyle = m.regColor[r] === sel ? '#2a2c38' : '#7c7a74';
         ctx.fillText(n, x, y + fs * 0.04);
       }
     }
@@ -504,8 +504,8 @@ const CBN = (() => {
       palette.innerHTML = '';
       m.colors.forEach((hex, i) => {
         const [r, g, b] = U.hexToRgb(hex), light = r * .3 + g * .59 + b * .11 > 150;
-        const sw = h('button', { class: 'sw', style: { background: hex, color: light ? '#2b2350' : '#fff' }, onclick: () => select(i) }, String(i + 1));
-        sw.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="none" stroke="rgba(43,35,80,.12)" stroke-width="4"/><circle class="p" cx="36" cy="36" r="34" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 999"/></svg>`);
+        const sw = h('button', { class: 'sw', style: { background: hex, color: light ? '#2a2c38' : '#fff' }, onclick: () => select(i) }, String(i + 1));
+        sw.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="none" stroke="rgba(42,44,56,.10)" stroke-width="4"/><circle class="p" cx="36" cy="36" r="34" fill="none" stroke="#2fa59a" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 999"/></svg>`);
         swatches.push(sw); palette.append(sw);
       });
     }

@@ -4,7 +4,7 @@ const MATHS = (() => {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pick = a => a[R(0, a.length - 1)];
   const MODES = [
-    { id: 'add', name: 'Adding', sign: '+', color: '#2bb673', levels: ['Up to 20', 'Up to 100', 'Carrying tens', 'Hundreds'],
+    { id: 'add', name: 'Adding', sign: '+', color: '#2fa59a', levels: ['Up to 20', 'Up to 100', 'Carrying tens', 'Hundreds'],
       gen(l) {
         let a, b;
         if (l === 0) { a = R(2, 12); b = R(1, 20 - a > 9 ? 9 : 20 - a); }
@@ -13,7 +13,7 @@ const MATHS = (() => {
         else { a = R(120, 650); b = R(25, 300); }
         return { q: [a, '+', b, '=', null], a: a + b };
       } },
-    { id: 'sub', name: 'Subtracting', sign: '−', color: '#1e88e5', levels: ['Up to 20', 'Up to 100', 'Borrowing tens', 'Hundreds'],
+    { id: 'sub', name: 'Subtracting', sign: '−', color: '#3d7fbf', levels: ['Up to 20', 'Up to 100', 'Borrowing tens', 'Hundreds'],
       gen(l) {
         let a, b;
         if (l === 0) { a = R(5, 20); b = R(1, Math.min(9, a - 1)); }
@@ -22,14 +22,14 @@ const MATHS = (() => {
         else { a = R(200, 900); b = R(30, a - 50); }
         return { q: [a, '−', b, '=', null], a: a - b };
       } },
-    { id: 'miss', name: 'Missing number', sign: '?', color: '#7c5cff', levels: ['Up to 20', 'Up to 50', 'Up to 100'],
+    { id: 'miss', name: 'Missing number', sign: '?', color: '#2f3445', levels: ['Up to 20', 'Up to 50', 'Up to 100'],
       gen(l) {
         const max = [20, 50, 100][l], c = R(8, max), a = R(1, c - 1);
         return Math.random() < .5 ? { q: [a, '+', null, '=', c], a: c - a } : { q: [c, '−', null, '=', a], a: c - a };
       } },
-    { id: 'times', name: 'Times tables', sign: '×', color: '#ff8a3d', levels: ['2s, 5s and 10s', '3s and 4s', '6s to 9s'],
+    { id: 'times', name: 'Times tables', sign: '×', color: '#e8593a', levels: ['2s, 5s and 10s', '3s and 4s', '6s to 9s'],
       gen(l) { const a = pick([[2, 5, 10], [3, 4], [6, 7, 8, 9]][l]), b = R(1, 10); return Math.random() < .5 ? { q: [a, '×', b, '=', null], a: a * b } : { q: [b, '×', a, '=', null], a: a * b }; } },
-    { id: 'skip', name: 'Skip counting', sign: '…', color: '#e63946', levels: ['By 2, 5 and 10', 'By 3 and 4', 'Counting back'],
+    { id: 'skip', name: 'Skip counting', sign: '…', color: '#f0b429', levels: ['By 2, 5 and 10', 'By 3 and 4', 'Counting back'],
       gen(l) {
         const step = pick([[2, 5, 10], [3, 4], [2, 5, 10, 3]][l]), start = step * R(0, 6) + (l === 2 ? step * 8 : 0), d = l === 2 ? -step : step;
         const seq = [0, 1, 2, 3, 4].map(i => start + d * i), hole = R(2, 4), ans = seq[hole];
@@ -43,7 +43,7 @@ const MATHS = (() => {
     const grid = h('div', { class: 'math-menu' });
     for (const m of MODES) {
       const st = store.get(key(kid.id, m.id), { level: 0, stars: 0 });
-      grid.append(h('button', { class: 'math-card', style: { background: m.color }, onclick: () => { sfx.tap(); App.show(play(m)); } },
+      grid.append(h('button', { class: 'math-card', style: { '--mc': m.color }, onclick: () => { sfx.tap(); App.show(play(m)); } },
         h('div', { class: 'sign' }, m.sign), h('div', { class: 'lbl' }, m.name),
         h('div', { class: 'sub' }, `Level ${st.level + 1}: ${m.levels[st.level]}`),
         h('div', { class: 'stars', html: U.icon('star', 20) + ' ' + st.stars })));

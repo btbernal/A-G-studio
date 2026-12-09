@@ -86,7 +86,7 @@ const U = (() => {
     const dpr = window.devicePixelRatio || 1;
     c.width = innerWidth * dpr; c.height = innerHeight * dpr;
     const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
-    const cols = ['#ff5f9e', '#ffd23f', '#3ddc97', '#2fa7ff', '#7c5cff', '#ff8a3d'];
+    const cols = ['#e8593a', '#f0b429', '#2fa59a', '#3d7fbf', '#2f3445', '#a9c4d4'];
     const ps = Array.from({ length: 160 }, () => ({
       x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * 0.45,
       vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 6, r: Math.random() * 6 + 5,
