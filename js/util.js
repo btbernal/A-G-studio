@@ -53,8 +53,19 @@ const U = (() => {
     flip() { tone(400, 0.06, 'triangle', 0.08); }
   };
 
-  function speak(text) {
-    if (store.get('muted', false)) return;
+  // Spoken lines: recorded ElevenLabs clips in audio/ (listed in js/voice-lines.js), else the iPad's own voice
+  const clipKey = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const clipBuf = {}; let clipNow = null, speakId = 0;
+  async function playClip(key, id) {
+    const a = ac(); if (!a) return false;
+    let b = clipBuf[key];
+    if (!b) { const r = await fetch('audio/' + key + '.mp3'); if (!r.ok) return false; b = clipBuf[key] = await a.decodeAudioData(await r.arrayBuffer()); }
+    if (id !== speakId) return true; // a newer line already started
+    try { clipNow && clipNow.stop(); } catch {}
+    const src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(); clipNow = src;
+    return true;
+  }
+  function tts(text) {
     try {
       const s = window.speechSynthesis; if (!s) return;
       s.cancel();
@@ -62,6 +73,17 @@ const U = (() => {
       u.rate = 0.85; u.pitch = 1.15;
       s.speak(u);
     } catch {}
+  }
+  // voice: the kid whose voice says it (Addy and Greyson each have their own); defaults to whoever is playing
+  function speak(text, voice) {
+    if (store.get('muted', false)) return;
+    const v = voice || (typeof App !== 'undefined' && App.kid && App.kid.id) || 'addy';
+    const have = self.VOICE_CLIPS || new Set(), k = v + '/' + clipKey(text), id = ++speakId, gen = v + '/amazing-you-finished-it';
+    const key = have.has(k) ? k : (/\/amazing-you-finished/.test(k) && have.has(gen)) ? gen : null;
+    try { clipNow && clipNow.stop(); clipNow = null; } catch {}
+    if (!key) return tts(text);
+    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {}
+    playClip(key, id).then(ok => { if (!ok) tts(text); }).catch(() => tts(text));
   }
 
   let toastT;
@@ -204,5 +226,5 @@ const U = (() => {
   function hexToRgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function rgbToHex(r, g, b) { return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1); }
 
-  return { h, store, rng, sfx, speak, toast, dialog, confetti, celebrate, art, pics, kv, loadImage, squareJpeg, pickFile, icon, ib, fitCanvas, hexToRgb, rgbToHex };
+  return { h, store, rng, sfx, speak, clipKey, toast, dialog, confetti, celebrate, art, pics, kv, loadImage, squareJpeg, pickFile, icon, ib, fitCanvas, hexToRgb, rgbToHex };
 })();

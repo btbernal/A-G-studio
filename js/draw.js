@@ -34,6 +34,7 @@ const DRAW = (() => {
     async function guideSrc() {
       if (!guide) return null;
       if (guide.kind === 'scene') { const sc = SCENES.byId(guide.id); return sc ? CBN.sceneSrc(sc) : null; }
+      if (guide.kind === 'page') return CBN.pageSrc(guide.id.replace(/^page-/, ''));
       const p = await U.pics.get(guide.id); return p ? CBN.photoSrc(p) : null;
     }
     async function drawGuide() {

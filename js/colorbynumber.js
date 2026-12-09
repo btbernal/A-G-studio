@@ -233,6 +233,10 @@ const CBN = (() => {
 
   const sceneSrc = sc => ({ id: sc.id, kind: 'scene', scene: sc, title: sc.title });
   const photoSrc = p => ({ id: p.id, kind: 'photo', dataUrl: p.dataUrl, title: p.title, lineart: !!p.lineart });
+  // Built-in coloring pages (original line art made with ElevenLabs), tap to color
+  const PAGES = [['robot-1', 'Robot planet'], ['ranger-1', 'Space ranger'], ['robot-2', 'Robot explorer'], ['ranger-2', 'Star ranger'],
+    ['robot-3', 'Robot and rocket'], ['ranger-3', 'Armor hero'], ['robot-4', 'Rover day'], ['ranger-4', 'Galaxy guard']];
+  const pageSrc = id => { const pg = PAGES.find(x => x[0] === id); return pg ? { id: 'page-' + pg[0], kind: 'page', dataUrl: 'pages/' + pg[0] + '.png', title: pg[1], lineart: true } : null; };
   const LIB = [
     ['Space', ['The Earth seen from Apollo 17.jpg', 'Aldrin Apollo 11.jpg', 'Saturn during Equinox.jpg', 'Jupiter and its shrunken Great Red Spot.jpg', 'Bruce McCandless II during EVA in 1984.jpg', 'Space Shuttle Columbia launching.jpg', 'Pillars of creation 2014 HST WFC3-UVIS full-res denoised.jpg']],
     ['Animals', ['Walking tiger female.jpg', 'Bald Eagle Portrait.jpg', 'Lion waiting in Namibia.jpg', 'Red eyed tree frog edit2.jpg', 'Great white shark south africa.jpg', 'Monarch In May.jpg', 'Tyrannosaurus Rex Holotype.jpg']],
@@ -316,6 +320,9 @@ const CBN = (() => {
     async function drawGrid() {
       const my = ++token; grid.innerHTML = '';
       if (tab === 'scenes') {
+        const pages = () => { grid.append(section('Coloring pages')); for (const [id] of PAGES) { const src = pageSrc(id); grid.append(card(src, h('img', { src: src.dataUrl, class: 'page', loading: 'lazy' }))); } };
+        if (kid.id !== 'addy') pages();
+        if (kid.id !== 'addy') grid.append(section('Color by number'));
         for (const sc of SCENES.list) {
           const img = SCENES.render(sc, 240);
           const c = img.getContext('2d'), d = c.getImageData(0, 0, 240, 240);
@@ -323,6 +330,7 @@ const CBN = (() => {
           c.putImageData(d, 0, 0);
           grid.append(card(sceneSrc(sc), img));
         }
+        if (kid.id === 'addy') pages();
       } else if (tab === 'mine') {
         grid.append(h('button', { class: 'pic add', onclick: async () => { const p = await addUpload(); if (p) open(photoSrc(p)); } }, h('div', { class: 'addbox', html: U.icon('plus', 64) }), h('div', { class: 'name' }, 'Add a picture')));
         const all = await U.pics.list(); if (my !== token) return;
@@ -611,5 +619,5 @@ const CBN = (() => {
     return root;
   }
 
-  return { picker, play, generate, LEVELS, sceneSrc, photoSrc, S };
+  return { picker, play, generate, LEVELS, sceneSrc, photoSrc, pageSrc, PAGES, S };
 })();

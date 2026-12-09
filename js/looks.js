@@ -39,10 +39,16 @@ const LOOKS = (() => {
       <path d="M83 114q18 18 36-2-18 7-36 2z" fill="#6b2a2f"/>
       <path d="M86 115q7 3 12 3v3q-6 0-11-3zM103 118q7-1 13-4.5l-1 3.5q-5 3.5-12 4z" fill="#fff"/>` }
   };
-  function avatar(id) {
+  // ElevenLabs-made portraits (avatars/<id>.webp); the drawn SVG is the fallback
+  const PHOTO = { addy: 'avatars/addy.webp', greyson: 'avatars/greyson.webp' };
+  function drawn(id) {
     const a = AV[id]; if (!a) return '';
     const c = 'avc' + (++uid);
     return `<svg class="av av-${id}" viewBox="14 22 172 172"><defs><clipPath id="${c}"><circle cx="100" cy="108" r="86"/></clipPath></defs><g clip-path="url(#${c})"><rect width="200" height="200" fill="${a.bg}"/><g class="bob">${a.body()}</g></g></svg>`;
+  }
+  function avatar(id) {
+    if (!PHOTO[id]) return drawn(id);
+    return `<div class="av av-${id} av-img" style="background:${AV[id].bg}"><img class="bob" src="${PHOTO[id]}" alt="" draggable="false" onerror="this.parentNode.outerHTML=LOOKS.drawn('${id}')"></div>`;
   }
 
   // ---------- Animated login backgrounds ----------
@@ -217,5 +223,5 @@ const LOOKS = (() => {
     sheet('Page color', [auto, ...THEMES.map(t => ({ id: t.id, name: t.name, preview: h('div', { class: 'prev', style: { background: (t.pat ? t.pat + ', ' : '') + t.bg } }, h('i', { style: { background: t.dark ? shade(t.bg, 1.3) : '#fff' } })) }))], themeOf(kid), id => { store.set('theme2:' + kid, id); applyTheme(themeFor(kid)); });
   }
 
-  return { avatar, bgEl, BGS, THEMES, loginBg, isDark, applyTheme, themeOf, themeFor, setSection, pickLoginBg, pickTheme };
+  return { avatar, drawn, bgEl, BGS, THEMES, loginBg, isDark, applyTheme, themeOf, themeFor, setSection, pickLoginBg, pickTheme };
 })();
