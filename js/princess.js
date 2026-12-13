@@ -7,8 +7,9 @@ const PRINCESS = (() => {
   const mix = (hex, to, f) => { const a = U.hexToRgb(hex), b = U.hexToRgb(to); return U.rgbToHex(...a.map((v, i) => Math.round(v + (b[i] - v) * f))); };
   const dk = (hex, f) => mix(hex, '#000000', f), lt = (hex, f) => mix(hex, '#ffffff', f);
   const DRESS_COLORS = [
-    ['Blush', '#eaa9b8'], ['Rose', '#d9697f'], ['Peach', '#f1b48f'], ['Butter', '#f0d58a'], ['Mint', '#9fd3c0'], ['Sage', '#a7bd94'],
-    ['Sky', '#9cc6e4'], ['Lilac', '#b9a0d9'], ['Lavender', '#d6c9ee'], ['Plum', '#8a5a8c'], ['Navy', '#4a557e'], ['Snow', '#f4f0e8']
+    ['Rose', '#d97a8a'], ['Blush', '#ebb2b8'], ['Coral', '#e2614f'], ['Berry', '#a8324a'], ['Apricot', '#f0a45d'], ['Mustard', '#e3b23c'],
+    ['Butter', '#f2d98a'], ['Sage', '#93ad8c'], ['Mint', '#8fcfb9'], ['Teal', '#3f9a92'], ['Sky', '#8fbfe3'], ['Cornflower', '#6f8fd6'],
+    ['Lilac', '#b597d8'], ['Plum', '#7d4a7e'], ['Slate', '#5b6475'], ['Chocolate', '#4a2e2a'], ['Cream', '#f4ead6'], ['Snow', '#fbf8f3']
   ];
   const HAIR_COLORS = [['Brown', '#7a5236'], ['Dark', '#47302a'], ['Black', '#24201f'], ['Auburn', '#9b4b2e'], ['Golden', '#d4a24c'], ['Blonde', '#ebd08f'], ['Pink', '#efa3bf'], ['Lilac', '#b8a2e0'], ['Blue', '#8fb7e4']];
   const SKIN_COLORS = [['1', '#f7dfcc'], ['2', '#f1cdb3'], ['3', '#e3b392'], ['4', '#c98f6b'], ['5', '#a26c4a'], ['6', '#6f4733']];
@@ -24,109 +25,130 @@ const PRINCESS = (() => {
   // a scalloped hem from x1 to x2 at height y (drawn right to left so it closes a skirt path)
   const scallop = (x1, x2, y, n, depth) => { const w = (x2 - x1) / n; let d = ''; for (let i = n; i > 0; i--) { const a = x1 + i * w, b = a - w; d += `Q${(a + b) / 2} ${y + depth} ${b} ${y}`; } return d; };
 
-  // ---------- body and face ----------
+  // ---------- body and face (storybook proportions) ----------
+  const OL = (col, w) => `stroke="${dk(col, .32)}" stroke-width="${w || 1.4}" stroke-linejoin="round"`;
   const head = c => `
-    <rect x="141" y="146" width="18" height="24" rx="6" fill="${dk(c.s, .1)}"/>
-    <path d="M104 108C104 78 124 64 150 64s46 14 46 44c0 31-20 50-46 50s-46-19-46-50z" fill="${c.s}"/>
-    ${both(`<ellipse cx="132" cy="117" rx="5.6" ry="7" fill="${INK}"/><circle cx="133.8" cy="114.4" r="2.1" fill="#fff"/><path d="M125 111l-4-3M126.5 108.5l-2.5-4" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="121" cy="132" rx="8" ry="5.5" fill="#f08c8c" opacity=".32"/><path d="M125 101q7-4 14-1" stroke="${dk(c.h, .1)}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>`)}
-    <path d="M148 125q2 2 4 0" stroke="${dk(c.s, .25)}" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M141 135q9 8 18 0" stroke="#b5525a" stroke-width="3" fill="#fff" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const arms = c => both(`<path d="M124 176Q110 204 105 234" stroke="${c.s}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="104" cy="238" r="8.5" fill="${c.s}"/>`);
-  const legs = (c, col) => both(`<path d="M136 270v122" stroke="${col || c.s}" stroke-width="14" stroke-linecap="round"/>`);
+    <path d="M144 108h12v34h-12z" fill="${dk(c.s, .1)}"/>
+    <path d="M118 84c0-24 14-38 32-38s32 14 32 38c0 23-14 38-32 38s-32-15-32-38z" fill="${c.s}" ${OL(c.s, 1.2)}/>
+    ${both(`<ellipse cx="138" cy="90" rx="3.6" ry="4.6" fill="${INK}"/><circle cx="139.2" cy="88.4" r="1.3" fill="#fff"/><path d="M134 87l-3-2" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M132 80q6-3 11-1" stroke="${dk(c.h, .2)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="131" cy="101" rx="6.5" ry="4.2" fill="#e8806f" opacity=".4"/>`)}
+    <path d="M150 93q-2 5 1.5 6" stroke="${dk(c.s, .3)}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M145 107q5 4 10 0" stroke="#a8434a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  // left arm hangs down; right arm bends up to hold the wand at (206, 230)
+  const arms = (c, sleeve) => {
+    const col = sleeve || c.s, o = sleeve ? OL(sleeve) : '';
+    return `<path d="M120 154Q110 196 104 232" stroke="${sleeve ? dk(sleeve, .32) : 'none'}" stroke-width="12.8" fill="none" stroke-linecap="round"/>
+      <path d="M120 154Q110 196 104 232" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M180 154Q196 186 198 198Q204 216 206 226" stroke="${sleeve ? dk(sleeve, .32) : 'none'}" stroke-width="12.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M180 154Q196 186 198 198Q204 216 206 226" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      ${sleeve ? `<path d="M98 226l13 4M200 220l12-2" stroke="${c.g}" stroke-width="4" stroke-linecap="round"/>` : ''}
+      <circle cx="103" cy="238" r="6.2" fill="${c.s}" ${OL(c.s, 1)}/>`;
+  };
+  const legs = (c, col) => both(`<path d="M143 236v160" stroke="${dk(col || c.s, .25)}" stroke-width="10" stroke-linecap="round"/><path d="M143 236v160" stroke="${col || c.s}" stroke-width="7.6" stroke-linecap="round"/>`);
 
   // ---------- parts ----------
-  // each draws with c = { d: dress, h: hair, s: skin, g: sparkle }
-  const BODICE = (c, col) => `
-    <path d="M124 166q13-5 26 3 13-8 26-3l4 14q-7 22-8 44-22 7-44 0-1-22-8-44z" fill="${col || c.d}"/>
-    <path d="M130 168q10-3 20 4 10-7 20-4" stroke="${lt(col || c.d, .35)}" stroke-width="3" fill="none" stroke-linecap="round"/>
-    ${both(`<ellipse cx="121" cy="175" rx="15" ry="12" fill="${lt(col || c.d, .18)}"/><path d="M110 178q11 6 22 0" stroke="${dk(col || c.d, .1)}" stroke-width="2" fill="none" opacity=".6"/>`)}`;
-  const SASH = c => `<path d="M128 216q22 7 44 0v9q-22 7-44 0z" fill="${c.g}"/>${heart(150, 220, 6, lt(c.g, .25))}`;
-  const GOWN_PATH = 'M130 218q20 8 40 0c36 42 66 108 72 170q-92 26-184 0c6-62 36-128 72-170z';
+  // each draws with c = { d: dress, u: underskirt and sleeves, h: hair, s: skin, g: sparkle }
+  const swirl = (x, y, col, s = 1) => `<path d="M${x} ${y}c${-6 * s} ${-2 * s} ${-6 * s} ${-9 * s} 0 ${-9 * s}c${4 * s} 0 ${5 * s} ${4 * s} ${2 * s} ${5 * s}M${x} ${y}c${6 * s} ${-2 * s} ${6 * s} ${-9 * s} 0 ${-9 * s}" stroke="${col}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const BODICE = (c, col) => { const b = col || c.d; return `
+    <path d="M128 140q22-7 44 0l-3 58q-19 6-38 0z" fill="${b}" ${OL(b)}/>
+    <path d="M137 139q13 11 26 0" fill="${c.s}"/>
+    <path d="M145 152l5 44 5-44" stroke="${c.g}" stroke-width="1.6" fill="none"/>
+    <path d="M145 160h10M146 170h8M147 180h6" stroke="${c.g}" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M130 194q20 6 40 0v6q-20 6-40 0z" fill="${dk(b, .25)}"/>`; };
+  const PUFFS = b => both(`<path d="M110 152c-2-12 6-18 16-16l6 16c-6 8-18 8-22 0z" fill="${lt(b, .12)}" ${OL(b)}/>`);
+  const AGOWN = 'M131 196q19 6 38 0c24 58 48 130 66 196q-85 16-170 0c18-66 42-138 66-196z';
+  const BELL = 'M131 196q19 6 38 0c46 26 78 102 82 186q-101 24-202 0c4-84 36-160 82-186z';
+  const PANEL = 'M143 200q7 2 14 0c8 62 18 130 24 194q-31 5-62 0c6-64 16-132 24-194z';
   const DRESS = {
-    gown: { name: 'Ball Gown', cost: 0, draw: c => `
-      <path d="${GOWN_PATH}" fill="${c.d}"/>
-      <path d="M170 218c36 42 66 108 72 170q-20 6-42 9c4-60-6-120-30-179z" fill="${dk(c.d, .07)}"/>
-      <path d="M150 228q-3 90 0 182M138 226q-24 80-38 178M162 226q24 80 38 178" stroke="${lt(c.d, .3)}" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M62 384q88 24 176 0" stroke="${c.g}" stroke-width="5" fill="none" stroke-linecap="round"/>
-      ${BODICE(c)}${SASH(c)}` },
-    tutu: { name: 'Ballerina', cost: 0, short: true, tights: c => lt(c.d, .55), draw: c => `
-      <path d="M126 214q24 8 48 0 26 26 44 66${scallop(82, 218, 280, 9, 12)}q18-40 44-66z" fill="${lt(c.d, .28)}"/>
-      <path d="M128 214q22 8 44 0 18 22 32 56${scallop(96, 204, 270, 7, 10)}q14-34 32-56z" fill="${c.d}"/>
-      <path d="M118 244l-6 20M134 238l-3 24M150 236v26M166 238l3 24M182 244l6 20" stroke="${lt(c.d, .5)}" stroke-width="2.5" stroke-linecap="round"/>
-      ${BODICE(c)}${SASH(c)}` },
+    gown: { name: 'Storybook', cost: 0, draw: c => `
+      <path d="${AGOWN}" fill="${c.d}" ${OL(c.d)}/>
+      <path d="M169 196c24 58 48 130 66 196q-22 4-44 6c-2-70-10-140-22-202z" fill="${dk(c.d, .08)}"/>
+      <path d="M150 200c-8 60-12 130-12 196M128 206c-18 56-32 120-40 184M172 206c18 56 32 120 40 184" stroke="${dk(c.d, .12)}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="${PANEL}" fill="${c.u}" ${OL(c.u)}/>
+      ${swirl(132, 382, c.g)}${swirl(150, 384, c.g)}${swirl(168, 382, c.g)}${flower(150, 350, 5, c.g, lt(c.g, .5))}${flower(140, 312, 3.5, c.g, lt(c.g, .5))}${flower(160, 312, 3.5, c.g, lt(c.g, .5))}
+      <path d="M65 392q85 16 170 0" stroke="${dk(c.d, .3)}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      ${BODICE(c)}` },
+    bell: { name: 'Ball Gown', cost: 0, draw: c => `
+      <path d="${BELL}" fill="${c.d}" ${OL(c.d)}/>
+      <path d="M169 196c46 26 78 102 82 186q-26 7-56 10c2-80-8-150-26-196z" fill="${dk(c.d, .08)}"/>
+      <path d="M144 202q6 2 12 0c14 60 22 120 26 190q-32 6-64 0c4-70 12-130 26-190z" fill="${dk(c.u, .05)}" ${OL(c.u)}/>
+      <path d="M49 380q101 24 202 0l2 10${scallop(47, 253, 390, 14, 9).slice(0)}z" fill="${dk(c.d, .45)}"/>
+      ${[[92, 320], [208, 320], [116, 268], [184, 268]].map(([x, y]) => star(x, y, 9, lt(c.d, .55)) + `<circle cx="${x}" cy="${y}" r="3" fill="${c.d}"/>`).join('')}
+      ${BODICE(c)}` },
+    tutu: { name: 'Ballerina', cost: 0, short: true, bare: true, tights: c => lt(c.u, .3), draw: c => `
+      <path d="M128 194q22 8 44 0 26 26 42 70${scallop(86, 214, 264, 9, 11)}q16-44 42-70z" fill="${lt(c.d, .3)}" ${OL(c.d, 1.2)}/>
+      <path d="M130 194q20 8 40 0 18 22 30 62${scallop(100, 200, 256, 7, 9)}q12-40 30-62z" fill="${c.d}" ${OL(c.d, 1.2)}/>
+      <path d="M122 222l-8 26M136 216l-4 30M150 214v32M164 216l4 30M178 222l8 26" stroke="${lt(c.d, .45)}" stroke-width="2" stroke-linecap="round"/>
+      ${BODICE(c)}` },
+    pleats: { name: 'Pleats', cost: 1, draw: c => {
+      const n = 9, top = 198, bot = 392, xl = y => 131 - (y - top) / (bot - top) * 66, xr = y => 300 - xl(y);
+      let s = '';
+      for (let i = 0; i < n; i++) { const a0 = xl(top) + (xr(top) - xl(top)) * i / n, a1 = xl(top) + (xr(top) - xl(top)) * (i + 1) / n, b0 = xl(bot) + (xr(bot) - xl(bot)) * i / n, b1 = xl(bot) + (xr(bot) - xl(bot)) * (i + 1) / n;
+        s += `<path d="M${a0} ${top}L${a1} ${top}L${b1} ${bot}Q${(b0 + b1) / 2} ${bot + 6} ${b0} ${bot}z" fill="${i % 2 ? c.u : c.d}"/>`; }
+      return `<path d="M131 196q19 6 38 0l66 196q-85 14-170 0z" fill="${c.d}" ${OL(c.d)}/>${s}
+        <path d="M65 392q85 14 170 0" stroke="${dk(c.d, .3)}" stroke-width="4" fill="none"/>
+        ${[96, 122, 150, 178, 204].map(x => flower(x, 372, 4, c.g, '#fff')).join('')}${BODICE(c)}`; } },
     tiers: { name: 'Ruffles', cost: 2, draw: c => `
-      <path d="M100 322h100q24 30 34 66${scallop(62, 238, 388, 9, 12)}q12-36 32-66z" fill="${dk(c.d, .05)}"/>
-      <path d="M112 270h76q14 26 22 56${scallop(86, 214, 330, 8, 11)}q8-30 22-56z" fill="${c.d}"/>
-      <path d="M130 218q20 8 40 0 14 24 20 54${scallop(106, 194, 276, 6, 10)}q6-30 20-54z" fill="${lt(c.d, .18)}"/>
-      <path d="M70 384${scallop(70, 230, 384, 9, 8).replace(/^Q/, 'M230 384Q')}" stroke="${c.g}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      ${both(`<circle cx="122" cy="300" r="4" fill="${c.g}"/><circle cx="104" cy="356" r="4" fill="${c.g}"/>`)}<circle cx="150" cy="356" r="4" fill="${c.g}"/>
-      ${BODICE(c)}${SASH(c)}` },
-    petal: { name: 'Fairy', cost: 2, short: true, draw: c => `
-      <path d="M130 218q20 8 40 0l42 78-22-8 2 40-26-30-16 44-16-44-26 30 2-40-22 8z" fill="${lt(c.d, .3)}"/>
-      <path d="M132 218q18 7 36 0l26 66-18-6-4 32-22-26-22 26-4-32-18 6z" fill="${c.d}"/>
-      <path d="M150 230v70M140 228l-14 50M160 228l14 50" stroke="${lt(c.d, .45)}" stroke-width="2.5" stroke-linecap="round"/>
-      ${sparkle(118, 300, 6, c.g)}${sparkle(184, 286, 5, c.g)}${sparkle(152, 318, 5, '#fff')}
-      ${BODICE(c)}${SASH(c)}` },
+      <path d="M104 320h92q24 30 36 68${scallop(64, 236, 388, 9, 11)}q12-38 36-68z" fill="${dk(c.d, .06)}" ${OL(c.d)}/>
+      <path d="M114 262h72q16 30 24 64${scallop(90, 210, 326, 8, 10)}q8-34 24-64z" fill="${c.d}" ${OL(c.d)}/>
+      <path d="M131 196q19 6 38 0 14 30 20 68${scallop(111, 189, 264, 6, 9)}q6-38 20-68z" fill="${lt(c.d, .16)}" ${OL(c.d)}/>
+      ${[[150, 300], [118, 352], [182, 352], [150, 362]].map(([x, y]) => flower(x, y, 4.5, c.u, c.g)).join('')}
+      ${BODICE(c)}` },
+    petal: { name: 'Fairy', cost: 2, short: true, bare: true, draw: c => `
+      <path d="M131 196q19 6 38 0l38 82-20-8 2 38-24-28-15 40-15-40-24 28 2-38-20 8z" fill="${lt(c.d, .3)}" ${OL(c.d, 1.2)}/>
+      <path d="M133 196q17 6 34 0l24 66-17-6-4 30-20-24-20 24-4-30-17 6z" fill="${c.d}" ${OL(c.d, 1.2)}/>
+      ${sparkle(118, 282, 6, c.g)}${sparkle(184, 270, 5, c.g)}${sparkle(152, 300, 5, '#fff')}
+      ${BODICE(c)}` },
     mermaid: { name: 'Mermaid', cost: 3, draw: c => `
-      <path d="M130 218q20 8 40 0c10 40 8 80-2 116 20 22 46 42 58 58q-76 22-152 0c12-16 38-36 58-58-10-36-12-76-2-116z" fill="${c.d}"/>
-      <path d="M132 334q18 8 36 0" stroke="${c.g}" stroke-width="4" fill="none" stroke-linecap="round"/>
-      ${[244, 266, 288, 310].map((y, i) => [0, 1, 2].map(k => `<path d="M${136 + k * 10 + (i % 2) * 5} ${y}q5 7 10 0" stroke="${lt(c.d, .35)}" stroke-width="2.2" fill="none"/>`).join('')).join('')}
-      <path d="M150 344v46M132 342l-30 44M168 342l30 44" stroke="${dk(c.d, .12)}" stroke-width="2.5" stroke-linecap="round"/>
-      ${BODICE(c)}${SASH(c)}` },
+      <path d="M131 196q19 6 38 0c10 40 8 84-2 118 22 24 48 52 60 78q-77 16-154 0c12-26 38-54 60-78-10-34-12-78-2-118z" fill="${c.d}" ${OL(c.d)}/>
+      <path d="M133 314q17 8 34 0" stroke="${c.g}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      ${[222, 242, 262, 282].map((y, i) => [0, 1, 2].map(k => `<path d="M${136 + k * 10 + (i % 2) * 5} ${y}q5 7 10 0" stroke="${lt(c.d, .35)}" stroke-width="2" fill="none"/>`).join('')).join('')}
+      <path d="M150 324v66M134 322l-36 66M166 322l36 66" stroke="${c.u}" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      ${BODICE(c)}` },
     starry: { name: 'Star Gown', cost: 4, draw: c => `
-      <path d="${GOWN_PATH}" fill="${dk(c.d, .08)}"/>
-      <path d="M130 218q20 8 40 0c26 30 46 72 56 116${scallop(74, 226, 334, 7, 18)}c10-44 30-86 56-116z" fill="${lt(c.d, .2)}" opacity=".9"/>
-      ${[[96, 362], [122, 376], [150, 366], [178, 378], [206, 360], [114, 300], [186, 302], [150, 290], [134, 254], [168, 258]].map(([x, y], i) => star(x, y, i % 3 ? 5 : 7, i % 2 ? c.g : '#fff')).join('')}
-      <path d="M62 384q88 24 176 0" stroke="${c.g}" stroke-width="5" fill="none" stroke-linecap="round"/>
-      ${BODICE(c)}${SASH(c)}` },
-    rainbow: { name: 'Rainbow', cost: 5, draw: c => {
-      const top = 218, bot = 386, n = RAINBOW.length, xl = y => 130 - (y - top) / (bot - top) * 70, xr = y => 300 - xl(y);
+      <path d="${BELL}" fill="${dk(c.d, .12)}" ${OL(c.d)}/>
+      <path d="M131 196q19 6 38 0c30 22 52 66 62 116${scallop(69, 231, 312, 8, 16)}c10-50 32-94 62-116z" fill="${lt(c.d, .22)}" opacity=".92"/>
+      ${[[90, 350], [118, 368], [150, 358], [182, 370], [210, 350], [114, 290], [186, 292], [150, 278], [136, 236], [164, 240]].map(([x, y], i) => star(x, y, i % 3 ? 5 : 7, i % 2 ? c.g : '#fff')).join('')}
+      <path d="M49 380q101 24 202 0" stroke="${c.g}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      ${BODICE(c)}` },
+    rainbow: { name: 'Rainbow', cost: 5, bodice: '#f7f1ec', draw: c => {
+      const top = 196, bot = 386, n = RAINBOW.length, xl = y => 131 - (y - top) / (bot - top) * 66, xr = y => 300 - xl(y);
       let s = '';
       RAINBOW.forEach((col, i) => { const a = top + (bot - top) * i / n, b = top + (bot - top) * (i + 1) / n + (i < n - 1 ? 1 : 0);
-        s += i < n - 1 ? `<path d="M${xl(a)} ${a}L${xr(a)} ${a}L${xr(b)} ${b}L${xl(b)} ${b}z" fill="${col}"/>` : `<path d="M${xl(a)} ${a}L${xr(a)} ${a}L${xr(b)} ${b}q-90 22-180 0z" fill="${col}"/>`; });
-      return `<path d="M130 218q20 8 40 0z" fill="${RAINBOW[0]}"/>${s}
-        <path d="M150 228v176M136 228l-26 172M164 228l26 172" stroke="#fff" stroke-width="2.5" opacity=".45" stroke-linecap="round"/>
-        ${BODICE(c, '#f7f1ec')}${SASH(c)}`; } }
+        s += i < n - 1 ? `<path d="M${xl(a)} ${a}L${xr(a)} ${a}L${xr(b)} ${b}L${xl(b)} ${b}z" fill="${col}"/>` : `<path d="M${xl(a)} ${a}L${xr(a)} ${a}L${xr(b)} ${b}q-85 16-170 0z" fill="${col}"/>`; });
+      return `${s}<path d="M${xl(top)} ${top}L${xr(top)} ${top}L${xr(bot)} ${bot}q-85 16-170 0z" fill="none" ${OL('#c9b8c9')}/>
+        <path d="M150 206v186M138 206l-22 182M162 206l22 182" stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"/>
+        ${BODICE(c, '#f7f1ec')}`; } }
   };
 
+  const HCAP = 'M114 92c-2-32 14-50 36-50s38 18 36 50c0 10-2 20-6 26h-60c-4-6-6-16-6-26z';
+  const fringe = c => `<path d="M116 96c-4-34 12-52 34-52s38 18 34 52c-4-14-14-24-28-27-10 11-24 17-40 27z" fill="${c.h}" ${OL(c.h, 1.2)}/>
+    <path d="M128 58q12-8 26-6" stroke="${lt(c.h, .22)}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   const HAIR = {
     bob: { name: 'Bob', cost: 0,
-      back: c => `<path d="M98 106c-2-40 24-54 52-54s54 14 52 54c2 28 4 54-2 68q-50 10-100 0c-6-14-4-40-2-68z" fill="${dk(c.h, .12)}"/>`,
-      front: c => `<path d="M100 114c-2-44 22-60 50-60s52 16 50 60c-4-12-10-20-20-22q-30 8-60 0c-10 2-16 10-20 22z" fill="${c.h}"/>
-        ${both(`<path d="M101 108c-4 24-4 50 0 66 8 2 14 0 18-4-8-18-10-40-8-60z" fill="${c.h}"/>`)}
-        <path d="M118 68q16-10 34-8" stroke="${lt(c.h, .25)}" stroke-width="4" fill="none" stroke-linecap="round"/>` },
+      back: c => `<path d="M112 90c-2-34 16-50 38-50s40 16 38 50c2 16 4 30-2 40q-36 8-72 0c-6-10-4-24-2-40z" fill="${dk(c.h, .14)}" ${OL(c.h)}/>`,
+      front: c => fringe(c) + both(`<path d="M117 90c-4 14-4 28 0 40 6 1 10-1 12-4-6-10-8-22-6-36z" fill="${c.h}"/>`) },
     long: { name: 'Long', cost: 0,
-      back: c => `<path d="M100 104c-2-38 22-52 50-52s52 14 50 52c2 46 8 96 12 132q-62 18-124 0c4-36 10-86 12-132z" fill="${dk(c.h, .12)}"/>`,
-      front: c => `<path d="M100 112c-2-42 22-58 50-58s52 16 50 58c-4-16-14-28-28-34-12 14-38 22-60 24-6 2-10 6-12 10z" fill="${c.h}"/>
-        ${both(`<path d="M101 106c-6 30-6 74 2 104 8 4 14 2 18-2-10-30-12-66-8-98z" fill="${c.h}"/>`)}
-        <path d="M120 68q16-10 34-8" stroke="${lt(c.h, .25)}" stroke-width="4" fill="none" stroke-linecap="round"/>` },
-    buns: { name: 'Buns', cost: 0,
-      back: c => both(`<circle cx="108" cy="68" r="21" fill="${c.h}"/><path d="M98 62q10-8 20 2" stroke="${lt(c.h, .25)}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`) + `<path d="M100 108c-2-38 22-54 50-54s52 16 50 54c0 16-2 30-6 40h-88c-4-10-6-24-6-40z" fill="${dk(c.h, .12)}"/>`,
-      front: c => `<path d="M100 114c-2-44 22-60 50-60s52 16 50 60c-4-12-10-20-20-22q-30 8-60 0c-10 2-16 10-20 22z" fill="${c.h}"/>
-        ${both(`<path d="M101 108c-3 16-2 30 2 40 6 0 10-2 12-6-6-12-8-24-6-38z" fill="${c.h}"/>`)}
-        ${both(`<circle cx="118" cy="62" r="5" fill="${c.g}"/>`)}` },
+      back: c => `<path d="M112 90c-2-34 16-50 38-50s40 16 38 50c4 40 10 88 14 128q-52 14-104 0c4-40 10-88 14-128z" fill="${dk(c.h, .14)}" ${OL(c.h)}/>`,
+      front: c => fringe(c) + both(`<path d="M117 90c-6 30-8 66-2 100 6 3 11 1 13-3-6-30-6-66-4-97z" fill="${c.h}"/><path d="M118 120q-2 30 1 60" stroke="${lt(c.h, .2)}" stroke-width="2" fill="none" stroke-linecap="round"/>`) },
+    buns: { name: 'Updo', cost: 0,
+      back: c => `<circle cx="150" cy="38" r="17" fill="${c.h}" ${OL(c.h)}/><path d="M140 34q10-10 20 0" stroke="${lt(c.h, .22)}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="${HCAP}" fill="${dk(c.h, .14)}" ${OL(c.h)}/>`,
+      front: c => `<path d="M116 96c-2-32 12-50 34-50s36 18 34 50c-6-14-18-28-34-30-16 2-28 16-34 30z" fill="${c.h}" ${OL(c.h, 1.2)}/>
+        ${both(`<path d="M119 96q-6 12 0 24q3 6-1 10" stroke="${c.h}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="138" cy="30" r="3" fill="${c.g}"/>`)}` },
     pony: { name: 'Ponytail', cost: 1,
-      back: c => `<path d="M178 64c40 6 50 64 34 140-4-34-14-70-34-102z" fill="${dk(c.h, .12)}"/><path d="M100 108c-2-38 22-54 50-54s52 16 50 54c0 16-2 30-6 40h-88c-4-10-6-24-6-40z" fill="${dk(c.h, .12)}"/>`,
-      front: c => `<path d="M100 114c-2-44 22-60 50-60s52 16 50 60c-6-18-20-30-38-34-16 14-38 20-54 22-4 4-6 8-8 12z" fill="${c.h}"/>
-        ${both(`<path d="M101 108c-3 16-2 30 2 40 6 0 10-2 12-6-6-12-8-24-6-38z" fill="${c.h}"/>`)}
-        <path d="M168 58c8-6 22-4 26 4l-6 10c-6-6-14-8-22-6z" fill="${c.g}"/>
-        <path d="M184 70c24 14 28 60 22 100" stroke="${lt(c.h, .2)}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>` },
+      back: c => `<path d="M176 56c34 6 42 60 30 130-6-30-14-66-32-96z" fill="${dk(c.h, .14)}" ${OL(c.h)}/><path d="${HCAP}" fill="${dk(c.h, .14)}" ${OL(c.h)}/>`,
+      front: c => fringe(c) + `<path d="M168 50c6-6 18-4 22 4l-5 8c-5-5-12-7-18-5z" fill="${c.g}"/><path d="M186 64c20 14 24 56 18 92" stroke="${lt(c.h, .2)}" stroke-width="3" fill="none" stroke-linecap="round"/>` },
     braid: { name: 'Braid', cost: 2,
-      back: c => `<path d="M100 108c-2-38 22-54 50-54s52 16 50 54c0 16-2 30-6 40h-88c-4-10-6-24-6-40z" fill="${dk(c.h, .12)}"/>`,
-      front: c => `<path d="M100 114c-2-44 22-60 50-60s52 16 50 60c-6-18-22-30-42-32-14 12-34 20-52 22-2 2-4 6-6 10z" fill="${c.h}"/>
-        ${[0, 1, 2, 3, 4, 5].map(i => `<ellipse cx="${(i % 2 ? 112 : 104) + i * 1.5}" cy="${150 + i * 20}" rx="13" ry="13" fill="${i % 2 ? c.h : dk(c.h, .08)}"/>`).join('')}
-        <path d="M100 112c-2 14 0 28 4 38" stroke="${c.h}" stroke-width="12" fill="none" stroke-linecap="round"/>
-        <path d="M105 266l-6 18 18-4z" fill="${c.h}"/>${flower(110, 262, 9, c.g, '#fff')}
-        <path d="M200 108c3 16 2 30-2 40-6 0-10-2-12-6 6-12 8-24 6-38z" fill="${c.h}"/>` },
+      back: c => `<path d="${HCAP}" fill="${dk(c.h, .14)}" ${OL(c.h)}/>`,
+      front: c => fringe(c) + [0, 1, 2, 3, 4, 5].map(i => `<ellipse cx="${(i % 2 ? 121 : 117) + i}" cy="${124 + i * 18}" rx="10" ry="11" fill="${i % 2 ? c.h : dk(c.h, .08)}" ${OL(c.h, 1)}/>`).join('') +
+        `<path d="M118 92c-3 12-2 24 0 32" stroke="${c.h}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M124 228l-6 16 14-4z" fill="${c.h}"/>${flower(122, 224, 7, c.g, '#fff')}` },
     curly: { name: 'Curly', cost: 2,
-      back: c => { const pts = [[104, 84], [96, 112], [98, 140], [104, 166], [116, 186], [196, 84], [204, 112], [202, 140], [196, 166], [184, 186], [120, 62], [150, 52], [180, 62]]; return pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="22" fill="${dk(c.h, .12)}"/>`).join(''); },
-      front: c => [[112, 82, 18], [132, 68, 19], [152, 64, 19], [172, 70, 18], [190, 86, 17], [102, 106, 13], [198, 106, 13]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.h}"/><path d="M${x - r * .5} ${y - r * .2}q${r * .5} -${r * .6} ${r} 0" stroke="${lt(c.h, .25)}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('') },
+      back: c => [[112, 96, 22], [106, 122, 17], [188, 96, 22], [194, 122, 17], [126, 58, 20], [150, 48, 21], [174, 58, 20]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${dk(c.h, .14)}" ${OL(c.h)}/>`).join(''),
+      front: c => [[124, 66, 14], [140, 56, 14], [158, 56, 14], [174, 66, 13], [118, 82, 10], [182, 82, 10]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.h}"/><path d="M${x - r * .5} ${y - r * .2}q${r * .5} -${r * .6} ${r} 0" stroke="${lt(c.h, .22)}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join('') },
     waves: { name: 'Mermaid Waves', cost: 3,
-      back: c => `<path d="M100 104c-2-38 22-52 50-52s52 14 50 52c6 40 22 70 16 110 10 28 4 54-6 70-14-18-8-36-18-52q-42 8-84 0c-10 16-4 34-18 52-10-16-16-42-6-70-6-40 10-70 16-110z" fill="${dk(c.h, .12)}"/>`,
-      front: c => `<path d="M100 112c-2-42 22-58 50-58s52 16 50 58c-4-16-14-28-28-34-12 14-38 22-60 24-6 2-10 6-12 10z" fill="${c.h}"/>
-        ${both(`<path d="M101 106c-8 26-2 48-8 70 4 22 14 30 12 52 10-4 16-12 16-24-10-20-2-44-10-62 0-12 0-24 2-36z" fill="${c.h}"/>`)}
-        ${flower(184, 84, 11, lt(c.d, .2), c.g)}${flower(196, 100, 7, '#fff', c.g)}` }
+      back: c => `<path d="M112 90c-2-34 16-50 38-50s40 16 38 50c6 36 20 64 14 100 10 26 4 50-6 66-12-16-8-32-16-48q-30 8-60 0c-8 16-4 32-16 48-10-16-16-40-6-66-6-36 8-64 14-100z" fill="${dk(c.h, .14)}" ${OL(c.h)}/>`,
+      front: c => fringe(c) + both(`<path d="M117 90c-8 24-2 44-8 64 4 20 12 28 10 48 9-4 14-11 14-22-9-18-2-40-9-56 0-12 0-22 1-34z" fill="${c.h}"/>`) + flower(178, 64, 8, lt(c.d, .2), c.g) + flower(188, 76, 5, '#fff', c.g) }
   };
 
   const CROWN = {
@@ -168,14 +190,14 @@ const PRINCESS = (() => {
 
   const shoePair = s => both(s);
   const SHOES = {
-    slippers: { name: 'Slippers', cost: 0, draw: c => shoePair(`<path d="M124 398c0-8 6-12 12-12s12 4 12 12v8h-24z" fill="${c.d}"/><ellipse cx="136" cy="406" rx="14" ry="6" fill="${dk(c.d, .15)}"/>${flower(136, 394, 5, '#fff', c.g)}`) },
-    ballet: { name: 'Ballet', cost: 0, draw: c => shoePair(`<path d="M129 372l14 12M143 372l-14 12" stroke="${lt(c.d, .2)}" stroke-width="2.5" stroke-linecap="round"/><path d="M125 400c0-8 5-12 11-12s11 4 11 12v6h-22z" fill="${lt(c.d, .35)}"/><ellipse cx="136" cy="406" rx="13" ry="5.5" fill="${lt(c.d, .1)}"/>`) },
-    boots: { name: 'Boots', cost: 1, draw: c => shoePair(`<path d="M127 354h18v40c6 2 10 6 10 12h-30z" fill="${dk(c.d, .25)}"/><path d="M126 354h20v8h-20z" fill="#fff"/><path d="M127 404h28" stroke="${dk(c.d, .45)}" stroke-width="4" stroke-linecap="round"/>`) },
-    heels: { name: 'Sparkle Heels', cost: 2, draw: c => shoePair(`<path d="M124 402c2-10 8-14 14-14 6 0 10 4 10 10l-2 8h-22z" fill="${c.g}"/><path d="M144 404l2 8" stroke="${dk(c.g, .2)}" stroke-width="4" stroke-linecap="round"/>${sparkle(133, 396, 4, '#fff')}`) },
-    crystal: { name: 'Crystal', cost: 3, draw: c => shoePair(`<path d="M124 402c2-10 8-14 14-14 6 0 10 4 10 10l-2 8h-22z" fill="#d8eef6" opacity=".9" stroke="#fff" stroke-width="2"/><path d="M144 404l2 8" stroke="#bfe3ef" stroke-width="4" stroke-linecap="round"/>${sparkle(131, 395, 5, '#fff', 'pr-twinkle')}`) }
+    slippers: { name: 'Slippers', cost: 0, draw: c => shoePair(`<path d="M133 405c0-7 4-10 10-10s9 4 9 10z" fill="${dk(c.d, .15)}" ${OL(c.d, 1)}/><circle cx="142" cy="398" r="2.4" fill="${c.g}"/>`) },
+    ballet: { name: 'Ballet', cost: 0, draw: c => shoePair(`<path d="M138 352l10 10M148 366l-10 10M138 380l10 8" stroke="${dk(c.u, .1)}" stroke-width="2" stroke-linecap="round"/><path d="M134 405c0-7 4-10 9-10s9 4 9 10z" fill="${lt(c.u, .1)}" ${OL(c.u, 1)}/>`) },
+    boots: { name: 'Red Boots', cost: 1, draw: c => shoePair(`<path d="M137 346h12v50c5 1 8 4 8 9h-22z" fill="#b8473e" ${OL('#b8473e', 1.2)}/><path d="M136 346h14v6h-14z" fill="${c.g}"/>`) },
+    heels: { name: 'Sparkle Heels', cost: 2, draw: c => shoePair(`<path d="M132 404c2-8 6-11 11-11 4 0 8 3 8 8l-2 4z" fill="${c.g}" ${OL(c.g, 1)}/><path d="M148 404l1 6" stroke="${dk(c.g, .25)}" stroke-width="3" stroke-linecap="round"/>${sparkle(140, 398, 3.5, '#fff')}`) },
+    crystal: { name: 'Crystal', cost: 3, draw: c => shoePair(`<path d="M132 404c2-8 6-11 11-11 4 0 8 3 8 8l-2 4z" fill="#d8eef6" opacity=".9" stroke="#a9d3e3" stroke-width="1.4"/><path d="M148 404l1 6" stroke="#bfe3ef" stroke-width="3" stroke-linecap="round"/>${sparkle(139, 397, 4, '#fff', 'pr-twinkle')}`) }
   };
 
-  const WAND_HAND = c => `<circle cx="196" cy="238" r="8.5" fill="${c.s}"/>`;
+  const WAND_HAND = c => `<circle cx="206" cy="231" r="6.2" fill="${c.s}" ${OL(c.s, 1)}/>`;
   const MAGIC = {
     none: { name: 'None', cost: 0, draw: () => '' },
     star: { name: 'Star Wand', cost: 0, draw: c => `<path d="M197 244l20-74" stroke="${dk(c.g, .1)}" stroke-width="5" stroke-linecap="round"/>${star(219, 160, 17, c.g, `stroke="${lt(c.g, .4)}" stroke-width="2"`)}${sparkle(242, 146, 6, '#fff', 'pr-twinkle')}${sparkle(236, 182, 4, c.g, 'pr-twinkle')}` },
@@ -188,7 +210,7 @@ const PRINCESS = (() => {
 
   const BACK = {
     none: { name: 'None', cost: 0, draw: () => '' },
-    cape: { name: 'Cape', cost: 1, draw: c => `<path d="M124 166q26-10 52 0l56 222q-82 22-164 0z" fill="${dk(c.d, .22)}"/><path d="M124 166q26-10 52 0" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>` },
+    cape: { name: 'Cape', cost: 1, abs: true, draw: c => `<path d="M126 142q24-10 48 0l66 252q-90 18-180 0z" fill="${dk(c.u, .12)}" ${OL(c.u)}/>${[[90, 300], [212, 300], [74, 360], [228, 362], [104, 240], [198, 242]].map(([x, y]) => flower(x, y, 6, lt(c.u, .35), c.g)).join('')}<path d="M126 142q24-10 48 0" stroke="${c.g}" stroke-width="5" stroke-linecap="round"/>` },
     bow: { name: 'Big Bow', cost: 1, draw: c => `<path d="M150 222l-62-36v68zM150 222l62-36v68z" fill="${lt(c.g, .2)}" stroke="${c.g}" stroke-width="3" stroke-linejoin="round"/><path d="M144 224l-28 110 18-6 14 14zM156 224l28 110-18-6-14 14z" fill="${c.g}"/>` },
     fairy: { name: 'Fairy Wings', cost: 2, draw: c => both(`<path d="M140 190C110 130 50 120 44 154c-6 30 40 46 96 40z" fill="#fff" opacity=".7" stroke="${lt(c.g, .3)}" stroke-width="3"/><path d="M140 204c-40 4-72 30-60 54 12 22 46 6 62-46z" fill="#fff" opacity=".7" stroke="${lt(c.g, .3)}" stroke-width="3"/><path d="M134 192C110 160 80 148 62 154" stroke="${lt(c.g, .3)}" stroke-width="2" fill="none"/>`) },
     butterfly: { name: 'Butterfly', cost: 3, draw: c => both(`<path d="M140 196C112 112 34 104 30 150c-4 38 50 56 110 46z" fill="${c.d}" stroke="${dk(c.d, .25)}" stroke-width="3"/><path d="M140 206c-46 0-86 26-74 60 10 26 56 14 74-50z" fill="${lt(c.d, .25)}" stroke="${dk(c.d, .25)}" stroke-width="3"/><circle cx="66" cy="150" r="12" fill="#fff" opacity=".85"/><circle cx="92" cy="170" r="6" fill="${c.g}"/><circle cx="92" cy="244" r="8" fill="#fff" opacity=".85"/>`) }
@@ -286,36 +308,37 @@ const PRINCESS = (() => {
   };
 
   const CATS = [
-    { id: 'dress', name: 'Dress', parts: DRESS, view: '40 150 220 272', icon: c => `<path d="M40 14q10 4 20 0l4 18q16 20 22 54-36 10-72 0 6-34 22-54z" fill="currentColor"/>` },
-    { id: 'hair', name: 'Hair', parts: HAIR, view: '76 30 148 250', icon: () => `<path d="M22 56c-2-30 12-44 28-44s30 14 28 44c2 14 4 26 2 34-6 2-12 0-16-2 2-18 0-30-2-38-6 4-18 6-28 6-2 12-2 22 0 34-6 2-12 2-14-2-2-12 0-22 2-32z" fill="currentColor"/>` },
-    { id: 'crown', name: 'Crown', parts: CROWN, view: '96 22 108 82', icon: () => `<path d="M14 72l-4-46 22 20 18-30 18 30 22-20-4 46z" fill="currentColor"/><rect x="14" y="76" width="72" height="10" rx="4" fill="currentColor"/>` },
-    { id: 'shoes', name: 'Shoes', parts: SHOES, view: '108 342 84 78', preview: { dress: 'tutu' }, icon: () => `<path d="M10 70c4-16 20-24 34-22 10 2 14 12 26 14 12 2 20 6 20 16v6H10z" fill="currentColor"/>` },
-    { id: 'magic', name: 'Magic', parts: MAGIC, view: '162 96 104 160', alone: (p, c) => p.draw(c) + WAND_HAND(c), icon: () => `<path d="M24 86l30-40" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>${star(64, 30, 22, 'currentColor')}` },
-    { id: 'back', name: 'Wings', parts: BACK, view: '20 110 260 260', icon: () => `<path d="M48 50C36 20 6 14 6 36c0 18 22 24 42 14zM52 50c12-30 42-36 42-14 0 18-22 24-42 14zM48 56C30 56 14 72 22 84c8 10 22 2 26-28zM52 56c18 0 34 16 26 28-8 10-22 2-26-28z" fill="currentColor"/>` },
+    { id: 'dress', name: 'Dress', parts: DRESS, view: '36 124 228 292', icon: c => `<path d="M40 14q10 4 20 0l4 18q16 20 22 54-36 10-72 0 6-34 22-54z" fill="currentColor"/>` },
+    { id: 'hair', name: 'Hair', parts: HAIR, view: '74 14 152 250', icon: () => `<path d="M22 56c-2-30 12-44 28-44s30 14 28 44c2 14 4 26 2 34-6 2-12 0-16-2 2-18 0-30-2-38-6 4-18 6-28 6-2 12-2 22 0 34-6 2-12 2-14-2-2-12 0-22 2-32z" fill="currentColor"/>` },
+    { id: 'crown', name: 'Crown', parts: CROWN, view: '104 6 92 92', icon: () => `<path d="M14 72l-4-46 22 20 18-30 18 30 22-20-4 46z" fill="currentColor"/><rect x="14" y="76" width="72" height="10" rx="4" fill="currentColor"/>` },
+    { id: 'shoes', name: 'Shoes', parts: SHOES, view: '114 350 72 64', preview: { dress: 'tutu' }, icon: () => `<path d="M10 70c4-16 20-24 34-22 10 2 14 12 26 14 12 2 20 6 20 16v6H10z" fill="currentColor"/>` },
+    { id: 'magic', name: 'Magic', parts: MAGIC, view: '172 88 104 160', alone: (p, c) => `<g transform="translate(10 -8)">${p.draw(c)}</g>` + WAND_HAND(c), icon: () => `<path d="M24 86l30-40" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>${star(64, 30, 22, 'currentColor')}` },
+    { id: 'back', name: 'Wings', parts: BACK, view: '10 70 280 300', icon: () => `<path d="M48 50C36 20 6 14 6 36c0 18 22 24 42 14zM52 50c12-30 42-36 42-14 0 18-22 24-42 14zM48 56C30 56 14 72 22 84c8 10 22 2 26-28zM52 56c18 0 34 16 26 28-8 10-22 2-26-28z" fill="currentColor"/>` },
     { id: 'pet', name: 'Pet', parts: PET, view: '-4 296 130 124', alone: (p, c) => p.draw(c), icon: () => `<circle cx="50" cy="56" r="28" fill="currentColor"/><path d="M24 44l2-32 20 18zM76 44l-2-32-20 18z" fill="currentColor"/>` },
     { id: 'place', name: 'Place', parts: PLACE, icon: () => `<path d="M8 88V44l14-14 14 14v-8l14-20 14 20v8l14-14 14 14v44z" fill="currentColor"/>` },
     { id: 'colors', name: 'Colors', icon: () => `<path d="M50 10C26 10 8 26 8 48s16 38 38 38c8 0 10-6 8-10-4-8 0-12 8-12h10c14 0 22-10 22-22 0-18-20-32-44-32z" fill="currentColor"/>` }
   ];
-  const DEFAULT = { dress: 'gown', hair: 'bob', crown: 'tiara', shoes: 'slippers', magic: 'star', back: 'none', pet: 'kitty', place: 'castle', d: '#eaa9b8', h: '#7a5236', s: '#f1cdb3', g: '#e2b44a' };
+  const DEFAULT = { dress: 'gown', hair: 'bob', crown: 'tiara', shoes: 'slippers', magic: 'star', back: 'none', pet: 'kitty', place: 'castle', d: '#d97a8a', u: '#f4ead6', h: '#7a5236', s: '#f1cdb3', g: '#e2b44a' };
   const catOf = id => CATS.find(x => x.id === id);
 
   // ---------- the whole figure ----------
   function figure(s) {
-    const c = { d: s.d, h: s.h, s: s.s, g: s.g };
+    const c = { d: s.d, u: s.u || DEFAULT.u, h: s.h, s: s.s, g: s.g };
     const part = (cat, id) => { const p = catOf(cat).parts; return p[id] || p[DEFAULT[cat]]; };
     const dress = part('dress', s.dress), hair = part('hair', s.hair);
     return `
       <ellipse cx="${CX}" cy="410" rx="96" ry="10" fill="#000" opacity=".1"/>
-      ${part('back', s.back).draw(c)}
+      ${part('back', s.back).abs ? part('back', s.back).draw(c) : `<g transform="translate(0 -24)">${part('back', s.back).draw(c)}</g>`}
       ${hair.back(c)}
       ${dress.short ? legs(c, dress.tights && dress.tights(c)) : ''}
       ${part('shoes', s.shoes).draw(c)}
       ${dress.draw(c)}
-      ${arms(c)}
+      ${arms(c, dress.bare ? null : c.u)}
+      ${PUFFS(dress.bodice || c.d)}
       ${head(c)}
       ${hair.front(c)}
-      ${part('crown', s.crown).draw(c)}
-      ${part('magic', s.magic).draw(c)}${WAND_HAND(c)}
+      <g transform="translate(150 44) scale(.74) translate(-150 -70)">${part('crown', s.crown).draw(c)}</g>
+      <g transform="translate(10 -8)">${part('magic', s.magic).draw(c)}</g>${WAND_HAND(c)}
       ${part('pet', s.pet).draw(c)}`;
   }
   const svg = (s, view, cls) => `<svg class="${cls || ''}" viewBox="${view || `0 0 ${W} ${H}`}" xmlns="http://www.w3.org/2000/svg">${figure(s)}</svg>`;
@@ -368,7 +391,7 @@ const PRINCESS = (() => {
       for (const id in C.parts) {
         const p = C.parts[id], owned = isOwned(st, cat, id), on = st.sel[cat] === id;
         const preview = Object.assign({}, st.sel, C.preview || {}, { [cat]: id });
-        const pc = { d: st.sel.d, h: st.sel.h, s: st.sel.s, g: st.sel.g };
+        const pc = { d: st.sel.d, u: st.sel.u, h: st.sel.h, s: st.sel.s, g: st.sel.g };
         const art = cat === 'place' ? placeSvg(id) : id === 'none' ? '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="22" fill="none" stroke="#c9c2b6" stroke-width="5"/><path d="M35 65l30-30" stroke="#c9c2b6" stroke-width="5" stroke-linecap="round"/></svg>' : C.alone ? `<svg viewBox="${p.view || C.view}" xmlns="http://www.w3.org/2000/svg">${C.alone(p, pc)}</svg>` : svg(preview, C.view);
         const card = h('button', { class: 'pr-opt' + (on ? ' sel' : '') + (owned ? '' : ' locked'), onclick: () => pick(id) },
           h('div', { class: 'pr-prev' + (cat === 'place' ? ' place' : ''), html: art }),
@@ -384,7 +407,7 @@ const PRINCESS = (() => {
         return h('div', { class: 'pr-sw-group' }, h('div', { class: 'pr-sw-lbl' }, label), r);
       };
       grid.innerHTML = '';
-      grid.append(row('Dress', DRESS_COLORS, 'd'), row('Hair', HAIR_COLORS, 'h'), row('Sparkle', SPARKLE_COLORS, 'g', 'shiny'), row('Skin', SKIN_COLORS, 's'));
+      grid.append(row('Dress', DRESS_COLORS, 'd'), row('Underskirt and sleeves', DRESS_COLORS, 'u'), row('Hair', HAIR_COLORS, 'h'), row('Sparkle', SPARKLE_COLORS, 'g', 'shiny'), row('Skin', SKIN_COLORS, 's'));
     }
     async function pick(id) {
       const p = catOf(cat).parts[id];
@@ -406,7 +429,7 @@ const PRINCESS = (() => {
       sfx.pop();
       CATS.forEach(c => { if (!c.parts || c.id === 'place') return; const ids = Object.keys(c.parts).filter(id => isOwned(st, c.id, id)); st.sel[c.id] = ids[(Math.random() * ids.length) | 0]; });
       const pickC = l => l[(Math.random() * l.length) | 0][1];
-      st.sel.d = pickC(DRESS_COLORS); st.sel.h = pickC(HAIR_COLORS); st.sel.g = pickC(SPARKLE_COLORS);
+      st.sel.d = pickC(DRESS_COLORS); do { st.sel.u = pickC(DRESS_COLORS); } while (st.sel.u === st.sel.d); st.sel.h = pickC(HAIR_COLORS); st.sel.g = pickC(SPARKLE_COLORS);
       save(); drawFig(); drawGrid();
     }
     // little sparkles that fly out of the princess

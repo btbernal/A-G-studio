@@ -76,3 +76,7 @@
   .pr-stage{flex:1.1}
   .pr-panel{flex:1}
 }
+/* storybook paper grain over the stage, and a gentle idle bob (shared timing with Armor Lab) */
+.pr-stage::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:url(../img/grain.png);background-size:160px 160px;opacity:.4;pointer-events:none;z-index:1}
+.pr-fig{animation:prIdle 3.2s ease-in-out infinite alternate}
+@keyframes prIdle{to{transform:translateY(-1.5%)}}
