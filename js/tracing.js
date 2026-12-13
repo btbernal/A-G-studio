@@ -95,7 +95,7 @@ const TRACE = (() => {
     const setLabel = () => { const n = nextSet(); return n === alpha ? 'ABC' : n === lower ? 'abc' : kid.name; };
     let word = null; // a family word or custom word being traced, e.g. 'Momma'
     const lettersOf = w => w.replace(/[^A-Za-z]/g, '').split('');
-    function startWord(w) { word = w; set = lettersOf(w); idx = 0; setBtn.textContent = kid.name; load(true); U.speak("Let's write " + w + '!'); }
+    function startWord(w) { word = w; set = lettersOf(w); idx = 0; resetWord(); setBtn.textContent = kid.name; load(true); U.speak("Let's write " + w + '!'); }
     function pickWord() {
       const custom = store.get('traceWords', []);
       const bg = h('div', { class: 'sheet-bg', onclick: e => { if (e.target === bg) close(); } });
@@ -123,7 +123,7 @@ const TRACE = (() => {
     const canvas = h('canvas'); stage.append(canvas);
     const crayons = h('div', { class: 'crayons' });
     INKS.forEach(c => crayons.append(h('button', { class: 'crayon' + (c === ink ? ' sel' : ''), style: { background: c }, onclick: e => { ink = c; [...crayons.children].forEach(b => b.classList.remove('sel')); e.currentTarget.classList.add('sel'); sfx.tap(); draw(); } })));
-    const setBtn = h('button', { class: 'pill', onclick: () => { set = word ? nameSet : nextSet(); word = null; idx = 0; setBtn.textContent = setLabel(); sfx.tap(); load(); } }, '');
+    const setBtn = h('button', { class: 'pill', onclick: () => { set = word ? nameSet : nextSet(); word = null; idx = 0; resetWord(); setBtn.textContent = setLabel(); sfx.tap(); load(); } }, '');
     const wordBtn = h('button', { class: 'pill', onclick: () => { sfx.tap(); pickWord(); } }, 'Words');
     setBtn.textContent = setLabel();
     const root = h('div', { class: 'screen' },
@@ -132,13 +132,17 @@ const TRACE = (() => {
       row, h('div', { class: 'trace-wrap' }, stage, crayons));
 
     let strokes, si, k, inkTrail, vw, vh, dpr, sc, ox, oy, finished, alive = true;
+    // letters of the current name or word written this time round, and the pending move to the next letter
+    let written = new Set(), nextTimer = 0;
+    const resetWord = () => { written = new Set(); };
 
     function drawRow() {
       row.innerHTML = '';
       const small = set.length > 10;
-      set.forEach((ch, i) => row.append(h('button', { class: 'lchip' + (small ? ' small' : '') + (i === idx ? ' cur' : '') + (doneMap[ch] ? ' done' : ''), onclick: () => { idx = i; sfx.tap(); load(); } }, ch)));
+      set.forEach((ch, i) => row.append(h('button', { class: 'lchip' + (small ? ' small' : '') + (i === idx ? ' cur' : '') + (doneMap[ch] ? ' done' : ''), onclick: () => { if (i === idx && finished) return; idx = i; sfx.tap(); load(); } }, ch)));
     }
     function load(quiet) {
+      clearTimeout(nextTimer); nextTimer = 0;
       const ch = set[idx];
       strokes = L[ch].map(s => resample(s)); si = 0; k = 0; inkTrail = []; finished = false;
       drawRow(); draw();
@@ -202,7 +206,7 @@ const TRACE = (() => {
     function advance(f) {
       if (finished || si >= strokes.length) return;
       const s = strokes[si]; let best = -1;
-      for (let j = k; j < Math.min(s.length, k + 14); j++) if (Math.hypot(s[j][0] - f[0], s[j][1] - f[1]) < tol) best = j;
+      for (let j = k; j < Math.min(s.length, k + 9); j++) if (Math.hypot(s[j][0] - f[0], s[j][1] - f[1]) < tol) best = j;
       if (best >= 0) {
         k = best + 1;
         if (k >= s.length - 2) {
@@ -229,23 +233,30 @@ const TRACE = (() => {
       U.confetti(1400); sfx.win();
       if (word || set === nameSet) U.speak(ch); else U.speak(ch + '! ' + ch + ' is for ' + WORDS[ch.toUpperCase()][0]);
       drawRow();
-      setTimeout(async () => {
+      written.add(idx);
+      const at = idx, atSet = set;
+      nextTimer = setTimeout(async () => {
+        nextTimer = 0;
+        // the child may have tapped another letter while the cheer played: then stay where they went
+        if (!alive || idx !== at || set !== atSet) return;
+        const spelling = word || set === nameSet;
+        if (!spelling) { idx = (idx + 1) % set.length; load(); return; }
+        // the word is done only when every letter in it has been written
+        const left = set.map((_, i) => i).filter(i => !written.has(i));
+        if (left.length) { const nx = left.find(i => i > idx); idx = nx === undefined ? left[0] : nx; load(); return; }
+        const w = word || kid.name;
+        U.speak('You wrote ' + w + '!');
+        const i = await U.celebrate('You wrote ' + (word ? w : w.toUpperCase()) + '!', null, [{ label: 'Again!', primary: true }, { label: 'More words' }]);
         if (!alive) return;
-        if (idx < set.length - 1) { idx++; load(); }
-        else if (word || set === nameSet) {
-          const w = word || kid.name;
-          U.speak('You wrote ' + w + '!');
-          const i = await U.celebrate('You wrote ' + (word ? w : w.toUpperCase()) + '!', null, [{ label: 'Again!', primary: true }, { label: 'More words' }]);
-          idx = 0;
-          if (i === 1) { load(true); pickWord(); } else { load(true); if (word) U.speak("Let's write " + word + '!'); }
-        } else { idx = 0; load(); }
+        idx = 0; resetWord();
+        if (i === 1) { load(true); pickWord(); } else { load(true); if (word) U.speak("Let's write " + word + '!'); }
       }, 2200);
     }
 
     const ro = () => { if (!alive) return window.removeEventListener('resize', ro); layout(); draw(); };
     window.addEventListener('resize', ro);
     setTimeout(() => { layout(); load(); }, 30);
-    root.addEventListener('ks-leave', () => { alive = false; });
+    root.addEventListener('ks-leave', () => { alive = false; clearTimeout(nextTimer); });
     return root;
   }
   return { screen, L };

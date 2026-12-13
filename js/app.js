@@ -29,8 +29,11 @@ const App = (() => {
   const A = {
     kid: null,
     show(el) {
-      if (current) current.dispatchEvent(new Event('ks-leave'));
+      const old = current;
+      if (old) old.dispatchEvent(new Event('ks-leave'));
       app.innerHTML = ''; app.append(el); current = el;
+      // Older iPads cap total canvas memory and only free it when a canvas shrinks, so empty the old screen's canvases
+      if (old) setTimeout(() => old.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; }), 1500);
     },
     home() { sfx.tap(); if (A.kid) LOOKS.setSection(A.kid.id, 'home'); A.show(home()); },
     profiles() { A.show(profiles()); }
