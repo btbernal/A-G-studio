@@ -394,11 +394,29 @@ html.dark .tabs{background:var(--stage)}
 .ar-wrap{flex:1;display:flex;gap:16px;min-height:0}
 .ar-stage{flex:1.05;min-width:0;position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 34%,#3b4352 0%,#262a33 55%,#16181d 100%);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
 .ar-floor{position:absolute;left:10%;right:10%;bottom:6%;height:16%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.1),rgba(255,255,255,0) 70%)}
-.ar-fig{position:relative;height:88%;aspect-ratio:300/430;margin-bottom:6%;animation:arBob 3.2s ease-in-out infinite alternate}
+.ar-fig{position:relative;height:90%;max-width:100%;aspect-ratio:624/576;margin-bottom:4%;animation:arBob 3.2s ease-in-out infinite alternate}
 @keyframes arBob{to{transform:translateY(-1.5%)}}
 .ar-stage .ar-glow{animation:arShimmer 2.8s ease-in-out infinite alternate}
 @keyframes arShimmer{to{opacity:.72}}
-.ar-fig svg{width:100%;height:100%;display:block}
+.ar-fig canvas,.ar-fx{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.ar-glowc{animation:arShimmer 2.8s ease-in-out infinite alternate}
+.ar-fig.g-wings .ar-back{transform-origin:50% 26%;animation:arFlap 2.4s ease-in-out infinite alternate}
+@keyframes arFlap{to{transform:scaleX(.93) scaleY(1.03)}}
+.ar-fig.g-cape .ar-back{transform-origin:50% 14%;animation:arSway 2.8s ease-in-out infinite alternate}
+@keyframes arSway{from{transform:skewX(-.8deg)}to{transform:skewX(1deg)}}
+.ar-stage.powered .ar-fig.g-wings .ar-back{animation-duration:.35s}
+.ar-stage.powered .ar-glowc{animation:arPulse .5s ease-in-out infinite alternate;filter:brightness(1.4)}
+.ar-fx{pointer-events:none}
+.ar-jet{position:absolute;width:4.5%;height:13%;margin-left:-2.25%;border-radius:50% 50% 50% 50%/25% 25% 75% 75%;background:linear-gradient(#fff,var(--v) 35%,rgba(0,0,0,0));opacity:0;transform-origin:50% 0;transition:opacity .3s}
+.ar-stage.powered .ar-jet{opacity:.95;animation:arFlame .12s ease-in-out infinite alternate}
+.ar-rocket{position:absolute;width:4.6%;height:14%;margin:-12% 0 0 -2.3%;opacity:0;transform-origin:50% 100%}
+.ar-rocket .ar-rflame{opacity:0}
+.ar-fig.firing .ar-rocket.l{animation:arRocketL 2.2s ease-in forwards}
+.ar-fig.firing .ar-rocket.r{animation:arRocketR 2.2s ease-in forwards}
+.ar-fig.firing .ar-rflame{animation:arRflame 2.2s linear forwards}
+@keyframes arRocketL{0%{opacity:0;transform:translate(60%,40%) scale(.5)}12%{opacity:1;transform:translate(-40%,0) rotate(-12deg) scale(1)}35%{opacity:1;transform:translate(-40%,0) rotate(-12deg)}100%{opacity:1;transform:translate(-900%,-900%) rotate(-28deg)}}
+@keyframes arRocketR{0%{opacity:0;transform:translate(-60%,40%) scale(.5)}12%{opacity:1;transform:translate(40%,0) rotate(12deg) scale(1)}35%{opacity:1;transform:translate(40%,0) rotate(12deg)}100%{opacity:1;transform:translate(900%,-900%) rotate(28deg)}}
+@keyframes arRflame{0%,33%{opacity:0}36%,100%{opacity:1}}
 .ar-fig.ar-flash{animation:arFlash .7s ease}
 @keyframes arFlash{30%{transform:scale(1.05);filter:brightness(1.5)}}
 .ar-stage .ar-flame{opacity:0;transform-origin:50% 0;transition:opacity .3s}
@@ -423,8 +441,8 @@ html.dark .tabs{background:var(--stage)}
 .ar-opt:active{transform:scale(.95)}
 .ar-opt.sel{box-shadow:0 0 0 3px var(--ink)}
 .ar-prev{aspect-ratio:1;border-radius:14px;background:radial-gradient(circle at 50% 40%,#3b4352,#1d2027);overflow:hidden;display:flex;align-items:center;justify-content:center}
-.ar-prev svg{width:92%;height:92%}
-.ar-opt.locked .ar-prev svg{opacity:.38;filter:grayscale(.6)}
+.ar-prev canvas{width:100%;height:100%;display:block}
+.ar-opt.locked .ar-prev canvas{opacity:.38;filter:grayscale(.6)}
 .ar-oname{font-weight:800;font-size:15px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ar-cost{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:2px;background:#fff;color:#2a2c38;border-radius:999px;padding:3px 9px 3px 5px;font-weight:800;font-size:14px;line-height:0;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .ar-count{flex:none;text-align:center;color:var(--muted);font-weight:700;font-size:14px;padding-top:8px}
