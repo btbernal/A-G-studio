@@ -3,7 +3,7 @@ const App = (() => {
   const { h, store, sfx } = U;
   const KIDS = [
     { id: 'addy', name: 'Addy', color: '#e8593a', tiles: ['color', 'letters', 'memory', 'stickers', 'draw', 'gallery'] },
-    { id: 'greyson', name: 'Greyson', color: '#3d7fbf', tiles: ['color', 'draw', 'math', 'memory', 'letters', 'stickers', 'gallery'] }
+    { id: 'greyson', name: 'Greyson', color: '#3d7fbf', tiles: ['color', 'armor', 'draw', 'math', 'memory', 'letters', 'stickers', 'gallery'] }
   ];
   const ART = {
     color: '<path d="M50 16C28 16 12 30 12 49s14 33 33 33c7 0 9-5 7-9-3-6 1-11 8-11h8c12 0 20-8 20-19 0-16-17-27-38-27z" fill="#fff"/><circle cx="31" cy="44" r="7" fill="#e8593a"/><circle cx="46" cy="32" r="7" fill="#f0b429"/><circle cx="65" cy="35" r="7" fill="#2fa59a"/><circle cx="32" cy="62" r="7" fill="#3d7fbf"/>',
@@ -12,6 +12,7 @@ const App = (() => {
     memory: '<rect x="14" y="24" width="40" height="54" rx="9" fill="#fff" opacity=".6" transform="rotate(-10 34 51)"/><rect x="44" y="22" width="40" height="54" rx="9" fill="#fff" transform="rotate(8 64 49)"/><path d="M64 36l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="currentColor" transform="rotate(8 64 49)"/>',
     stickers: '<path d="M50 10l11 24 26 3-19 18 5 26-23-13-23 13 5-26L13 37l26-3z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M50 22l8 17 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z" fill="currentColor" opacity=".55"/>',
     draw: '<path d="M14 80c10-16 18 6 28-8s14 2 22-8" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/><path d="M62 18l20 20-34 34-24 6 6-24z" fill="#fff"/><path d="M30 54l16 16-22 8z" fill="currentColor" opacity=".6"/>',
+    armor: '<path d="M22 50c0-24 12-36 28-36s28 12 28 36l-2 16c-2 10-12 16-26 16s-24-6-26-16z" fill="#fff"/><path d="M30 44h40v10H57v16H43V54H30z" fill="currentColor"/><path d="M34 47h11" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>',
     gallery: '<rect x="12" y="18" width="76" height="62" rx="10" fill="#fff"/><circle cx="34" cy="38" r="8" fill="#f0b429"/><path d="M18 74l22-24 14 14 10-10 20 20z" fill="currentColor" opacity=".7"/>'
   };
   const TILES = {
@@ -20,6 +21,7 @@ const App = (() => {
     math: { lbl: 'Math', sub: 'Add, subtract and more', bg: '#2fa59a', go: () => MATHS.menu() },
     memory: { lbl: 'Memory', sub: 'Find the pairs', bg: '#f0b429', go: () => MEMORY.screen() },
     stickers: { lbl: 'Stickers', sub: 'Make a scene', bg: '#a9c4d4', go: () => STICKERS.screen() },
+    armor: { lbl: 'Armor Lab', sub: 'Suit up your hero', bg: '#4d5a6b', go: () => ARMOR.screen() },
     draw: { lbl: 'Draw', sub: 'Trace or draw your own', bg: '#2f3445', go: () => DRAW.screen() },
     gallery: { lbl: 'My Gallery', sub: 'Saved pictures', bg: '#d98f7e', go: () => GALLERY.screen() }
   };
