@@ -358,6 +358,32 @@ html.dark .tabs{background:var(--stage)}
 .word-row{display:flex;gap:10px}
 .word-in{flex:1;font:inherit;font-size:20px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 
+/* sticker dock: scene tile + sticker card with topic tabs */
+.stk-dock{display:flex;flex:none;height:178px}
+.stk-scene-btn{flex:none;width:148px;margin-right:10px;border-radius:22px;background:var(--card);border:1.5px solid var(--line);padding:8px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;color:var(--ink);font-size:15px;font-weight:600;transition:transform .1s}
+.stk-scene-btn:active{transform:scale(.96)}
+.stk-scene-img{display:block;width:100%;height:118px;object-fit:cover;border-radius:15px;background:var(--stage)}
+.stk-scene-btn span{display:block;text-align:center;padding-bottom:2px}
+.stk-card{flex:1;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
+.stk-tabs{display:flex;flex:none;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 8px 6px;border-bottom:1px solid var(--line)}
+.stk-tabs::-webkit-scrollbar{display:none}
+.stk-tab{flex:none;margin-right:4px;padding:7px 13px 7px 10px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap;display:flex;align-items:center}
+.stk-tab i{font-style:normal;font-size:17px;margin-right:6px}
+.stk-tab.sel{background:var(--ink);color:var(--bg)}
+.stk-ink-lbl{padding:7px 10px;font-size:14px;font-weight:600;color:var(--muted)}
+.stk-grid{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));grid-auto-rows:58px;grid-gap:2px;padding:6px 8px 8px}
+.stk-emoji{font-size:38px;line-height:1;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.stk-emoji:active{background:var(--bg);transform:scale(.9)}
+.stk-card.inks .stk-grid{grid-template-columns:repeat(auto-fill,64px);grid-auto-rows:64px;grid-gap:12px;padding:14px;align-content:start}
+.stk-ink{border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.08)}
+.stk-ink.sel{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.scene-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));grid-gap:14px;padding:4px 2px 10px}
+.scene-card{border-radius:20px;background:var(--bg);padding:8px;display:flex;flex-direction:column;align-items:stretch;color:var(--ink);font-size:15px;font-weight:600;border:2px solid transparent;transition:transform .1s}
+.scene-card:active{transform:scale(.97)}
+.scene-card img{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:8px}
+.scene-card.sel{border-color:var(--ink)}
+@media (max-height:700px){.stk-dock{height:150px}.stk-scene-img{height:92px}}
+
 /* Armor Lab */
 .ar-bolts{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:9px 16px 9px 12px;box-shadow:var(--shadow);font-size:19px;line-height:0}
 .ar-bolts b{line-height:1}
