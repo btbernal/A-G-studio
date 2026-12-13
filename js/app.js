@@ -2,7 +2,7 @@
 const App = (() => {
   const { h, store, sfx } = U;
   const KIDS = [
-    { id: 'addy', name: 'Addy', color: '#e8593a', tiles: ['color', 'letters', 'memory', 'stickers', 'draw', 'gallery'] },
+    { id: 'addy', name: 'Addy', color: '#e8593a', tiles: ['color', 'princess', 'letters', 'memory', 'stickers', 'draw', 'gallery'] },
     { id: 'greyson', name: 'Greyson', color: '#3d7fbf', tiles: ['color', 'armor', 'draw', 'math', 'memory', 'letters', 'stickers', 'gallery'] }
   ];
   const ART = {
@@ -13,6 +13,7 @@ const App = (() => {
     stickers: '<path d="M50 10l11 24 26 3-19 18 5 26-23-13-23 13 5-26L13 37l26-3z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M50 22l8 17 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z" fill="currentColor" opacity=".55"/>',
     draw: '<path d="M14 80c10-16 18 6 28-8s14 2 22-8" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/><path d="M62 18l20 20-34 34-24 6 6-24z" fill="#fff"/><path d="M30 54l16 16-22 8z" fill="currentColor" opacity=".6"/>',
     armor: '<path d="M22 50c0-24 12-36 28-36s28 12 28 36l-2 16c-2 10-12 16-26 16s-24-6-26-16z" fill="#fff"/><path d="M30 44h40v10H57v16H43V54H30z" fill="currentColor"/><path d="M34 47h11" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>',
+    princess: '<path d="M20 70l-6-48 22 20 14-28 14 28 22-20-6 48z" fill="#fff"/><rect x="20" y="74" width="60" height="12" rx="5" fill="#fff"/><circle cx="50" cy="56" r="8" fill="currentColor"/><circle cx="30" cy="62" r="4" fill="currentColor" opacity=".6"/><circle cx="70" cy="62" r="4" fill="currentColor" opacity=".6"/>',
     gallery: '<rect x="12" y="18" width="76" height="62" rx="10" fill="#fff"/><circle cx="34" cy="38" r="8" fill="#f0b429"/><path d="M18 74l22-24 14 14 10-10 20 20z" fill="currentColor" opacity=".7"/>'
   };
   const TILES = {
@@ -22,6 +23,7 @@ const App = (() => {
     memory: { lbl: 'Memory', sub: 'Find the pairs', bg: '#f0b429', go: () => MEMORY.screen() },
     stickers: { lbl: 'Stickers', sub: 'Make a scene', bg: '#a9c4d4', go: () => STICKERS.screen() },
     armor: { lbl: 'Armor Lab', sub: 'Suit up your hero', bg: '#4d5a6b', go: () => ARMOR.screen() },
+    princess: { lbl: 'Princess', sub: 'Dress up and twirl', bg: '#d98a9a', go: () => PRINCESS.screen() },
     draw: { lbl: 'Draw', sub: 'Trace or draw your own', bg: '#2f3445', go: () => DRAW.screen() },
     gallery: { lbl: 'My Gallery', sub: 'Saved pictures', bg: '#d98f7e', go: () => GALLERY.screen() }
   };
