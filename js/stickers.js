@@ -1,17 +1,20 @@
 // Sticker canvas with crayons
 const STICKERS = (() => {
   const { h, store, sfx } = U;
+  // Sticker topics: short labels, shown as tabs over a grid of stickers
   const CATS = {
-    '🐶 Animals': ['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🦁', '🐯', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦄', '🐝', '🦋', '🐞', '🐢', '🐙', '🐠', '🐳', '🦖', '🦕', '🐴', '🦒', '🐘'],
-    '🌸 Nature': ['🌸', '🌻', '🌷', '🌹', '🌼', '🌳', '🌲', '🌴', '🍄', '🌵', '🍀', '🍁', '🌈', '☀️', '🌙', '⭐', '🌟', '☁️', '❄️', '⛄', '🔥', '💧', '🪨', '🌊'],
-    '🏖️ Beach': ['⛱️', '🏖️', '🐚', '🦀', '🐬', '🐠', '🦈', '🐙', '🦭', '🐢', '⛵', '🏄', '🏊', '🪣', '🏐', '🕶️', '👙', '🩴', '🧴', '🍉', '🥥', '🌴', '🌊', '☀️'],
-    '🚀 Space': ['🚀', '🛸', '🪐', '🌍', '🌙', '🌕', '⭐', '🌟', '☄️', '✨', '🛰️', '👩‍🚀', '👨‍🚀', '👽', '👾', '🤖', '🔭', '🌌'],
-    '🍦 Ice cream': ['🍦', '🍨', '🍧', '🧁', '🍰', '🎂', '🍩', '🍪', '🍫', '🍬', '🍭', '🍒', '🍓', '🍌', '🥤', '🧋', '🥛', '🍯', '🥄', '🧑‍🍳'],
-    '🛍️ Shopping': ['🛍️', '🛒', '👗', '👕', '👖', '👟', '👠', '🥿', '👜', '🎒', '🧢', '👒', '🕶️', '👑', '💍', '🎀', '🧸', '🪀', '📚', '🎁', '🪞', '💐', '🧦', '🧣'],
-    '🍓 Food': ['🍎', '🍓', '🍌', '🍇', '🍉', '🍒', '🍑', '🥕', '🌽', '🍕', '🍔', '🌮', '🍩', '🍪', '🧁', '🎂', '🍦', '🍭', '🍫', '🥞'],
-    '🎈 Fun': ['🎈', '🎁', '🎉', '👑', '💎', '🚀', '🚗', '🚒', '🚂', '✈️', '⛵', '🏰', '🏠', '⚽', '🏀', '🎨', '🎸', '🧸', '🪁', '🛝', '🎠', '🦸', '🧚', '🧜'],
-    '😀 Faces': ['😀', '😍', '🥰', '😎', '🤩', '😜', '🥳', '😴', '🤗', '😺', '👻', '👽', '🤖', '💖', '💜', '💙', '💚', '💛', '🧡', '✨']
+    Animals: ['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🦁', '🐯', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦉', '🦄', '🐴', '🦒', '🐘', '🦓', '🐢', '🦖', '🦕', '🐝', '🦋', '🐞', '🐌', '🐿️'],
+    Sea: ['🐠', '🐟', '🐡', '🐬', '🐳', '🐋', '🦈', '🐙', '🦑', '🦀', '🦞', '🦐', '🐚', '🦭', '🐢', '🪸', '🧜', '⛵', '🚤', '🏄', '🏊', '🌊', '⛱️', '🪣', '🏐', '🕶️', '🩴'],
+    Nature: ['🌸', '🌻', '🌷', '🌹', '🌼', '💐', '🌳', '🌲', '🌴', '🌵', '🍄', '🍀', '🍁', '🍂', '🌿', '🪨', '🌈', '☀️', '🌤️', '☁️', '🌧️', '⚡', '❄️', '⛄', '🔥', '💧'],
+    Space: ['🚀', '🛸', '🪐', '🌍', '🌎', '🌙', '🌕', '⭐', '🌟', '💫', '☄️', '✨', '🛰️', '🔭', '👩‍🚀', '👨‍🚀', '👽', '👾', '🤖', '🌌'],
+    Food: ['🍎', '🍓', '🍌', '🍇', '🍉', '🍒', '🍑', '🍍', '🥕', '🌽', '🥦', '🍕', '🍔', '🌭', '🌮', '🍟', '🥞', '🧇', '🥨', '🧀', '🥚', '🥛', '🧃', '🥤'],
+    Treats: ['🍦', '🍨', '🍧', '🧁', '🍰', '🎂', '🍩', '🍪', '🍫', '🍬', '🍭', '🍮', '🍯', '🧋', '🥄', '🧑‍🍳'],
+    Go: ['🚗', '🚕', '🚙', '🚌', '🚓', '🚑', '🚒', '🚜', '🏎️', '🚲', '🛴', '🛵', '🏍️', '🚂', '🚁', '✈️', '🚀', '⛵', '🚢', '🎈'],
+    Play: ['⚽', '🏀', '🏈', '⚾', '🎾', '🏐', '🪁', '🛝', '🎠', '🎡', '🧸', '🪀', '🎨', '🎸', '🥁', '🎹', '🎮', '🧩', '🎁', '🎉', '🏰', '🏠', '⛺'],
+    'Dress up': ['👑', '💎', '💍', '🎀', '👗', '👕', '👖', '👟', '👠', '🥿', '👜', '🎒', '🧢', '👒', '🎩', '🕶️', '🧦', '🧣', '🧤', '🛍️', '🛒', '🪞'],
+    Faces: ['😀', '😂', '😍', '🥰', '😎', '🤩', '😜', '🥳', '😴', '🤗', '😮', '🤠', '🦸', '🧚', '🧙', '👻', '🎃', '😺', '💖', '💜', '💙', '💚', '💛', '🧡']
   };
+  const CAT_ICON = { Animals: '🐶', Sea: '🐠', Nature: '🌸', Space: '🚀', Food: '🍓', Treats: '🍦', Go: '🚗', Play: '⚽', 'Dress up': '👑', Faces: '😀' };
   // Scenes, drawn flat in the app's calm palette
   const P = { coral: '#e8593a', mustard: '#f0b429', teal: '#2fa59a', blue: '#3d7fbf', ink: '#2f3445', mist: '#a9c4d4', rose: '#d98f7e', paper: '#f4f1ea' };
   const rr = (c, x, y, w, hh, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
@@ -22,7 +25,7 @@ const STICKERS = (() => {
     for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? '#fff' : col; c.fillRect(x + i * sw, y, sw, hh); c.beginPath(); c.arc(x + i * sw + sw / 2, y + hh, sw / 2, 0, Math.PI); c.fill(); }
   };
   const SCENES = [
-    { id: 'meadow', name: 'Meadow', cat: '🌸 Nature', draw(c, w, hh) {
+    { id: 'meadow', name: 'Meadow', cat: 'Nature', draw(c, w, hh) {
       const m = Math.min(w, hh);
       sky(c, w, hh, '#cfe3ee', '#eef3ef');
       c.fillStyle = P.mustard; c.beginPath(); c.arc(w * .84, hh * .17, m * .08, 0, 7); c.fill();
@@ -30,7 +33,7 @@ const STICKERS = (() => {
       c.fillStyle = '#b9d7b0'; c.beginPath(); c.ellipse(w * .25, hh * 1.05, w * .6, hh * .42, 0, 0, 7); c.fill();
       c.fillStyle = '#8fc196'; c.beginPath(); c.ellipse(w * .85, hh * 1.1, w * .6, hh * .42, 0, 0, 7); c.fill();
     } },
-    { id: 'beach', name: 'Beach', cat: '🏖️ Beach', draw(c, w, hh) {
+    { id: 'beach', name: 'Beach', cat: 'Sea', draw(c, w, hh) {
       const m = Math.min(w, hh);
       sky(c, w, hh * .5, '#cde6f0', '#eef5f3');
       c.fillStyle = P.mustard; c.beginPath(); c.arc(w * .16, hh * .16, m * .08, 0, 7); c.fill();
@@ -47,7 +50,7 @@ const STICKERS = (() => {
       for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? '#fff' : P.coral; c.beginPath(); c.moveTo(ux, uy - ur * .9); c.arc(ux, uy - ur * .9, ur, Math.PI + i * Math.PI / 4, Math.PI + (i + 1) * Math.PI / 4); c.closePath(); c.fill(); }
       c.fillStyle = '#e2cb9e'; for (const [x, y] of [[.2, .82], [.45, .9], [.62, .78], [.3, .95]]) { c.beginPath(); c.ellipse(w * x, hh * y, m * .012, m * .006, 0, 0, 7); c.fill(); }
     } },
-    { id: 'space', name: 'Space', cat: '🚀 Space', draw(c, w, hh) {
+    { id: 'space', name: 'Space', cat: 'Space', draw(c, w, hh) {
       const m = Math.min(w, hh);
       sky(c, w, hh, '#1c2232', '#2f3445');
       const r = U.rng(7); c.fillStyle = '#fff';
@@ -66,7 +69,7 @@ const STICKERS = (() => {
       c.fillStyle = '#d9d5cb'; c.beginPath(); c.ellipse(w * .5, hh * 1.12, w * .85, hh * .32, 0, 0, 7); c.fill();
       c.fillStyle = '#c4bfb3'; for (const [x, y, s] of [[.2, .9, .05], [.55, .86, .035], [.75, .95, .06], [.4, .97, .03]]) { c.beginPath(); c.ellipse(w * x, hh * y, m * s, m * s * .4, 0, 0, 7); c.fill(); }
     } },
-    { id: 'icecream', name: 'Ice cream shop', cat: '🍦 Ice cream', draw(c, w, hh) {
+    { id: 'icecream', name: 'Ice cream shop', cat: 'Treats', draw(c, w, hh) {
       const m = Math.min(w, hh);
       c.fillStyle = '#f7e6e1'; c.fillRect(0, 0, w, hh);
       c.fillStyle = '#f1d6cf'; for (let x = 0; x < w; x += m * .09) c.fillRect(x, 0, m * .045, hh * .62);
@@ -87,7 +90,7 @@ const STICKERS = (() => {
       // checker floor edge
       c.fillStyle = P.ink; c.globalAlpha = .08; c.fillRect(0, hh * .96, w, hh * .04); c.globalAlpha = 1;
     } },
-    { id: 'mall', name: 'Shopping mall', cat: '🛍️ Shopping', draw(c, w, hh) {
+    { id: 'mall', name: 'Shopping mall', cat: 'Dress up', draw(c, w, hh) {
       const m = Math.min(w, hh);
       c.fillStyle = '#eeebe4'; c.fillRect(0, 0, w, hh);
       // skylight
@@ -115,13 +118,13 @@ const STICKERS = (() => {
       // planters
       for (const x of [.04, .96]) { c.fillStyle = P.ink; c.globalAlpha = .85; rr(c, w * x - m * .04, hh * .6, m * .08, m * .09, m * .01); c.fill(); c.globalAlpha = 1; c.fillStyle = '#8fc196'; c.beginPath(); c.arc(w * x, hh * .58, m * .06, 0, 7); c.fill(); }
     } },
-    { id: 'ocean', name: 'Under the sea', cat: '🐶 Animals', draw(c, w, hh) {
+    { id: 'ocean', name: 'Under the sea', cat: 'Sea', draw(c, w, hh) {
       sky(c, w, hh, '#8fcbe0', '#3d7fbf');
       const r = U.rng(5); c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 30; i++) { c.beginPath(); c.arc(r() * w, r() * hh * .8, r() * 6 + 2, 0, 7); c.fill(); }
       c.fillStyle = '#efdcb4'; c.beginPath(); c.ellipse(w / 2, hh * 1.05, w * .7, hh * .18, 0, 0, 7); c.fill();
       c.strokeStyle = P.teal; c.lineWidth = 8; c.lineCap = 'round'; for (const x of [.1, .14, .86, .9]) { c.beginPath(); c.moveTo(w * x, hh); c.quadraticCurveTo(w * x + 30, hh * .8, w * x, hh * .66); c.stroke(); }
     } },
-    { id: 'snow', name: 'Snow day', cat: '🌸 Nature', draw(c, w, hh) {
+    { id: 'snow', name: 'Snow day', cat: 'Nature', draw(c, w, hh) {
       sky(c, w, hh, '#d6e6f0', '#eef3f6');
       c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(w * .3, hh * 1.02, w * .7, hh * .3, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(w * .9, hh * 1.05, w * .5, hh * .3, 0, 0, 7); c.fill();
       const r = U.rng(3); for (let i = 0; i < 70; i++) { c.beginPath(); c.arc(r() * w, r() * hh * .8, r() * 4 + 2, 0, 7); c.fill(); }
@@ -129,17 +132,49 @@ const STICKERS = (() => {
     { id: 'plain', name: 'Blank', cat: null, draw(c, w, hh) { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, hh); } }
   ];
   const BGS = {}; SCENES.forEach(sc => { BGS[sc.id] = sc.draw; });
-  const SCENE_TAB = '🖼️ Scenes';
   const INKS = ['#2b2350', '#ff4d4d', '#ff8a3d', '#ffd23f', '#22c55e', '#2fa7ff', '#7c5cff', '#ff6fae', '#8b5a2b', '#ffffff'];
 
   function screen() {
     const kid = App.kid, saveKey = 'stickers:' + kid.id;
     const saved = store.get(saveKey, null);
-    let bg = BGS[saved?.bg] ? saved.bg : 'meadow', items = saved?.items || [], mode = 'stick', ink = INKS[1], cat = SCENE_TAB;
+    let bg = BGS[saved?.bg] ? saved.bg : 'meadow', items = saved?.items || [], mode = 'stick', ink = INKS[1];
+    let cat = (SCENES.find(x => x.id === bg) || {}).cat || 'Animals';
     const stage = h('div', { class: 'stk-stage' });
     const bgC = h('canvas'), drC = h('canvas'), layer = h('div', { class: 'stk-layer' }), trash = h('div', { class: 'trash', html: U.icon('trash', 36) });
     stage.append(bgC, drC, layer, trash);
-    const tray = h('div', { class: 'tray' });
+    // Bottom dock: a scene tile that opens a picture sheet, and a card of stickers sorted into topic tabs
+    const thumbs = {};
+    function thumb(sc) {
+      if (thumbs[sc.id]) return thumbs[sc.id];
+      let url = '';
+      try {
+        const t = document.createElement('canvas'); t.width = 360; t.height = 240;
+        sc.draw(t.getContext('2d'), 360, 240); url = t.toDataURL('image/jpeg', 0.85);
+        t.width = t.height = 0; // hand the memory back right away (older iPads have a small canvas budget)
+      } catch (err) { console.warn('scene thumb', sc.id, err); }
+      return (thumbs[sc.id] = url);
+    }
+    const sceneImg = h('img', { class: 'stk-scene-img', alt: '' });
+    const sceneBtn = h('button', { class: 'stk-scene-btn', 'aria-label': 'Pick a scene', onclick: () => { sfx.tap(); pickScene(); } }, sceneImg, h('span', null, 'Scenes'));
+    const tabs = h('div', { class: 'stk-tabs' }), grid = h('div', { class: 'stk-grid' });
+    const card = h('div', { class: 'stk-card' }, tabs, grid);
+    const tray = h('div', { class: 'stk-dock' }, sceneBtn, card);
+    function showScene() { sceneImg.src = thumb(SCENES.find(x => x.id === bg)); }
+    function setScene(id) {
+      const sc = SCENES.find(x => x.id === id); if (!sc) return;
+      bg = id; sfx.pop(); sizeAll(); persist(); showScene();
+      if (sc.cat && mode === 'stick') { cat = sc.cat; drawTray(); }
+    }
+    function pickScene() {
+      const shade = h('div', { class: 'sheet-bg', onclick: e => { if (e.target === shade) close(); } });
+      const close = () => { shade.classList.add('out'); setTimeout(() => shade.remove(), 220); };
+      const cards = h('div', { class: 'scene-grid' });
+      for (const sc of SCENES) cards.append(h('button', { class: 'scene-card' + (sc.id === bg ? ' sel' : ''), onclick: () => { close(); setScene(sc.id); } },
+        h('img', { src: thumb(sc), alt: '' }), h('span', null, sc.name)));
+      shade.append(h('div', { class: 'sheet' }, h('div', { class: 'sheet-head' }, h('h2', null, 'Pick a scene'), U.ib('close', close)), h('div', { class: 'sheet-scroll' }, cards)));
+      document.body.append(shade);
+      root.addEventListener('ks-leave', () => shade.remove());
+    }
     const modeBtn = h('button', { class: 'pill', onclick: () => { mode = mode === 'stick' ? 'draw' : 'stick'; sfx.tap(); drawTray(); modeBtn.textContent = mode === 'stick' ? 'Draw' : 'Stickers'; } }, 'Draw');
     const root = h('div', { class: 'screen' },
       h('div', { class: 'topbar' }, U.ib('home', () => { persist(); App.home(); }), h('h1', null, 'Stickers'),
@@ -155,17 +190,23 @@ const STICKERS = (() => {
       if (drawData) { const im = new Image(); im.onload = () => { const d = drC.getContext('2d'); d.setTransform(1, 0, 0, 1, 0, 0); d.drawImage(im, 0, 0, drC.width, drC.height); }; im.src = drawData; }
     }
     function drawTray() {
-      tray.innerHTML = '';
+      const keepLeft0 = tabs.scrollLeft; let keepLeft = keepLeft0;
+      tabs.innerHTML = ''; grid.innerHTML = '';
+      card.classList.toggle('inks', mode !== 'stick');
       if (mode === 'stick') {
-        for (const k of [SCENE_TAB, ...Object.keys(CATS)]) tray.append(h('button', { class: 'tab' + (k === cat ? ' sel' : ''), onclick: () => { cat = k; drawTray(); } }, k));
-        if (cat === SCENE_TAB) {
-          for (const sc of SCENES) {
-            const t = h('canvas', { class: 'scene-thumb' }); t.width = 240; t.height = 160; sc.draw(t.getContext('2d'), 240, 160);
-            tray.append(h('button', { class: 'scene' + (sc.id === bg ? ' sel' : ''), onclick: () => { bg = sc.id; sfx.pop(); sizeAll(); persist(); if (sc.cat) cat = sc.cat; drawTray(); } }, t, h('span', null, sc.name)));
-          }
-        } else for (const e of CATS[cat]) tray.append(h('button', { onclick: () => addSticker(e) }, e));
+        for (const k of Object.keys(CATS)) {
+          const b = h('button', { class: 'stk-tab' + (k === cat ? ' sel' : ''), onclick: () => { cat = k; sfx.tap(); drawTray(); } }, h('i', null, CAT_ICON[k]), k);
+          tabs.append(b);
+        }
+        for (const e of CATS[cat]) grid.append(h('button', { class: 'stk-emoji', onclick: () => addSticker(e) }, e));
+        grid.scrollTop = 0;
+        // keep the picked tab in view without moving the page (older Safari scrolls the whole page with scrollIntoView)
+        const sel = tabs.querySelector('.sel');
+        if (sel) { const l = sel.offsetLeft, r = l + sel.offsetWidth; if (l < keepLeft || r > keepLeft + tabs.clientWidth) keepLeft = Math.max(0, l - 24); }
+        tabs.scrollLeft = keepLeft;
       } else {
-        for (const c of INKS) tray.append(h('button', { style: { background: c, border: c === ink ? '5px solid #2b2350' : '0' }, onclick: () => { ink = c; drawTray(); } }));
+        tabs.append(h('div', { class: 'stk-ink-lbl' }, 'Crayons'));
+        for (const c of INKS) grid.append(h('button', { class: 'stk-ink' + (c === ink ? ' sel' : ''), style: { background: c }, 'aria-label': 'Crayon', onclick: () => { ink = c; sfx.tap(); drawTray(); } }));
       }
     }
     function place(it) { it.el.style.transform = `translate(${it.x}px, ${it.y}px) translate(-50%,-50%) rotate(${it.r}rad) scale(${it.s})`; }
@@ -177,7 +218,7 @@ const STICKERS = (() => {
     function addSticker(e) {
       sfx.pop();
       const it = mk({ e, x: W / 2 + (Math.random() - .5) * W * .4, y: H / 2 + (Math.random() - .5) * H * .4, s: 1.2, r: 0 });
-      items.push(it); it.el.animate([{ transform: it.el.style.transform + ' scale(.2)' }, { transform: it.el.style.transform }], { duration: 250, easing: 'ease-out' });
+      items.push(it); if (it.el.animate) it.el.animate([{ transform: it.el.style.transform + ' scale(.2)' }, { transform: it.el.style.transform }], { duration: 250, easing: 'ease-out' });
       persist();
     }
     // gestures
@@ -258,8 +299,9 @@ const STICKERS = (() => {
       await U.art.add(kid.id, 'stickers', out.toDataURL('image/jpeg', 0.9), 'Sticker picture');
       sfx.win(); U.confetti(1200); U.toast('Saved to your gallery!');
     }
-    drawTray();
+    drawTray(); showScene();
     setTimeout(() => { sizeAll(); items = items.map(mk); }, 30);
+    root.addEventListener('ks-leave', () => { for (const c of [bgC, drC]) c.width = c.height = 0; });
     const ro = () => { if (!document.body.contains(stage)) return window.removeEventListener('resize', ro); sizeAll(); };
     window.addEventListener('resize', ro);
     return root;
